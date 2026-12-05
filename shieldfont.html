@@ -127,6 +127,9 @@
           </div>
         </div>
       </div>
+      <div class="projectbar100 textset">
+        <img src="images/shieldfont-board.png" alt="ShieldFont board" class="image-5" />
+      </div>
       <div class="projectbar100">
         <div class="projectblock50 wpdescription">
           <div class="pbtext list">
@@ -199,19 +202,61 @@
           const container = document.querySelector(
             ".projectbar100.literallyslides"
           );
+          // Same selects, same order as s-a.website/projects/shieldfont. Clips loop silently, only while on screen.
           const slides = [
-            "shieldfont-2.gif",
-            "shieldfont-shot-1.jpg",
-            "shieldfont-shot-5.jpg",
-            "shieldfont-shot-6.jpg",
+            "20-3d-render-closeup-fullbleed.mp4",
+            "19-3d-render-wide-fullbleed.mp4",
+            "15-hero-to-spotlight.mp4",
+            "02-spotlight-scanner.mp4",
+            "03-film-letters.mp4",
+            "04-film-typeface.mp4",
+            "05-film-eye.mp4",
+            "07-film-s-vectors.mp4",
+            "08-film-shield-metal.mp4",
+            "11-live-encoder.mp4",
+            "13-type-specimen-b.mp4",
+            "14-use-case-wheel.mp4",
+            "17-mobile-a.mp4",
+            "18-mobile-b.mp4",
+            "21-contribute.jpg",
+            "22-insitu-phone-copenhagen.jpg",
+            "23-insitu-tablet-cafe.jpg",
+            "24-insitu-library.jpg",
           ];
+          const io = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (e) {
+                if (e.isIntersecting) e.target.play().catch(function () {});
+                else e.target.pause();
+              });
+            },
+            { rootMargin: "200px 0px" }
+          );
           slides.forEach(function (name) {
-            const img = document.createElement("img");
-            img.src = "images/" + name;
-            img.loading = "lazy";
-            img.sizes = "(max-width: 991px) 100vw, 50vw";
-            img.classList.add("aslide");
-            container.appendChild(img);
+            if (name.endsWith(".mp4")) {
+              const v = document.createElement("video");
+              v.src = "videos/shieldfont-awwwards/" + name;
+              v.poster = "images/shieldfont-awwwards/" + name.replace(".mp4", ".jpg");
+              v.muted = true;
+              v.setAttribute("muted", "");
+              v.loop = true;
+              v.playsInline = true;
+              v.setAttribute("playsinline", "");
+              v.preload = "none";
+              v.style.aspectRatio = "16 / 9";
+              v.style.objectFit = "cover";
+              v.style.height = "auto";
+              v.classList.add("aslide");
+              container.appendChild(v);
+              io.observe(v);
+            } else {
+              const img = document.createElement("img");
+              img.src = "images/shieldfont-awwwards/" + name;
+              img.loading = "lazy";
+              img.sizes = "(max-width: 991px) 100vw, 50vw";
+              img.classList.add("aslide");
+              container.appendChild(img);
+            }
           });
         });
       </script>
