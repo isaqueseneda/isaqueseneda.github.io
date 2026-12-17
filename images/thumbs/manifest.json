@@ -1,0 +1,392 @@
+{
+ "images/s-a-website-ui.webp": {
+  "thumb": "images/thumbs/s-a-website-ui.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   110
+  ],
+  "bytes_before": 11974,
+  "bytes_after": 4120
+ },
+ "images/about/megatable_logo.jpeg": {
+  "thumb": "images/thumbs/megatable_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 6577,
+  "bytes_after": 598
+ },
+ "images/about/mysig_logo.png": {
+  "thumb": "images/thumbs/mysig_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 17519,
+  "bytes_after": 1178
+ },
+ "images/tgg-icon.png": {
+  "thumb": "images/thumbs/tgg-icon.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   220
+  ],
+  "bytes_before": 524320,
+  "bytes_after": 13774
+ },
+ "images/about/miami_ad_school_europe_logo.jpeg": {
+  "thumb": "images/thumbs/miami_ad_school_europe_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 6577,
+  "bytes_after": 610
+ },
+ "images/about/lepubworldwide_logo.jpeg": {
+  "thumb": "images/thumbs/lepubworldwide_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 2927,
+  "bytes_after": 654
+ },
+ "images/phone.png": {
+  "thumb": "images/thumbs/phone.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   160
+  ],
+  "bytes_before": 645486,
+  "bytes_after": 6810
+ },
+ "images/ford.png": {
+  "thumb": "images/thumbs/ford.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   147
+  ],
+  "bytes_before": 214034,
+  "bytes_after": 6908
+ },
+ "images/hnkgm-min-thumb.png": {
+  "thumb": "images/thumbs/hnkgm-min-thumb.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   381
+  ],
+  "bytes_before": 201598,
+  "bytes_after": 21680
+ },
+ "images/about/publicis_groupe_logo.jpeg": {
+  "thumb": "images/thumbs/publicis_groupe_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 4352,
+  "bytes_after": 926
+ },
+ "images/MockUp_1-p-500.png": {
+  "thumb": "images/thumbs/MockUp_1-p-500.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   176
+  ],
+  "bytes_before": 134692,
+  "bytes_after": 4762
+ },
+ "images/TINI.png": {
+  "thumb": "images/thumbs/TINI.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   203
+  ],
+  "bytes_before": 253567,
+  "bytes_after": 10182
+ },
+ "images/about/wine_popper_logo.jpeg": {
+  "thumb": "images/thumbs/wine_popper_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 1664,
+  "bytes_after": 318
+ },
+ "images/about/moti_foundation_logo.jpeg": {
+  "thumb": "images/thumbs/moti_foundation_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 2234,
+  "bytes_after": 458
+ },
+ "images/web3_thumb.png": {
+  "thumb": "images/thumbs/web3_thumb.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   245
+  ],
+  "bytes_before": 686703,
+  "bytes_after": 5732
+ },
+ "images/antenna2-p-500.png": {
+  "thumb": "images/thumbs/antenna2-p-500.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   157
+  ],
+  "bytes_before": 39277,
+  "bytes_after": 4862
+ },
+ "images/about/central.png": {
+  "thumb": "images/thumbs/central.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 3356,
+  "bytes_after": 524
+ },
+ "images/about/arenasespm_logo.jpeg": {
+  "thumb": "images/thumbs/arenasespm_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 2916,
+  "bytes_after": 680
+ },
+ "images/about/synergykoelle_logo.jpeg": {
+  "thumb": "images/thumbs/synergykoelle_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 1803,
+  "bytes_after": 406
+ },
+ "images/about/rotterdam_school_of_management_erasmus_university_logo.jpeg": {
+  "thumb": "images/thumbs/rotterdam_school_of_management_erasmus_university_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 2615,
+  "bytes_after": 506
+ },
+ "images/about/university_of_amsterdam_logo.jpeg": {
+  "thumb": "images/thumbs/university_of_amsterdam_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 3104,
+  "bytes_after": 624
+ },
+ "images/earplug_thumb.png": {
+  "thumb": "images/thumbs/earplug_thumb.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   220
+  ],
+  "bytes_before": 1532460,
+  "bytes_after": 12704
+ },
+ "images/Scene-7-p-500.png": {
+  "thumb": "images/thumbs/Scene-7-p-500.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   125
+  ],
+  "bytes_before": 13485,
+  "bytes_after": 2644
+ },
+ "images/about/parsons_school_of_design_logo.jpeg": {
+  "thumb": "images/thumbs/parsons_school_of_design_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 2929,
+  "bytes_after": 620
+ },
+ "images/MockUp888888_1-p-500.png": {
+  "thumb": "images/thumbs/MockUp888888_1-p-500.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   176
+  ],
+  "bytes_before": 111094,
+  "bytes_after": 3544
+ },
+ "images/about/d_mba_logo.jpeg": {
+  "thumb": "images/thumbs/d_mba_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 4299,
+  "bytes_after": 932
+ },
+ "images/about/youngdogs.png": {
+  "thumb": "images/thumbs/youngdogs.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 1924,
+  "bytes_after": 378
+ },
+ "images/mentelity_cover.png": {
+  "thumb": "images/thumbs/mentelity_cover.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   338
+  ],
+  "bytes_before": 431204,
+  "bytes_after": 27442
+ },
+ "images/fairphone-display-500_x_500.png": {
+  "thumb": "images/thumbs/fairphone-display-500_x_500.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   220
+  ],
+  "bytes_before": 79582,
+  "bytes_after": 6440
+ },
+ "images/gosh-jersey-800.png": {
+  "thumb": "images/thumbs/gosh-jersey-800.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   303
+  ],
+  "bytes_before": 325397,
+  "bytes_after": 14012
+ },
+ "images/plugin.png": {
+  "thumb": "images/thumbs/plugin.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   188
+  ],
+  "bytes_before": 132532,
+  "bytes_after": 5066
+ },
+ "images/about/WDKA.png": {
+  "thumb": "images/thumbs/WDKA.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 2634,
+  "bytes_after": 680
+ },
+ "images/about/espm.jpeg": {
+  "thumb": "images/thumbs/espm.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 2464,
+  "bytes_after": 574
+ },
+ "images/Mockup-p-500.png": {
+  "thumb": "images/thumbs/Mockup-p-500.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   165
+  ],
+  "bytes_before": 84719,
+  "bytes_after": 4184
+ },
+ "images/Products_Mockup_4-min-p-500.png": {
+  "thumb": "images/thumbs/Products_Mockup_4-min-p-500.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   165
+  ],
+  "bytes_before": 138658,
+  "bytes_after": 8094
+ },
+ "images/about/ossu.jpeg": {
+  "thumb": "images/thumbs/ossu.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 2813,
+  "bytes_after": 588
+ },
+ "images/about/rotary_international_logo.jpeg": {
+  "thumb": "images/thumbs/rotary_international_logo.webp",
+  "kind": "cv-institution-icon",
+  "size": [
+   48,
+   48
+  ],
+  "bytes_before": 5888,
+  "bytes_after": 1270
+ },
+ "images/not-sweden-2.png": {
+  "thumb": "images/thumbs/not-sweden-2.webp",
+  "kind": "cv-thumb-img",
+  "size": [
+   220,
+   311
+  ],
+  "bytes_before": 672427,
+  "bytes_after": 11116
+ },
+ "images/portrait_isaque.png": {
+  "thumb": "images/thumbs/portrait_isaque.webp",
+  "kind": "image-4",
+  "size": [
+   540,
+   540
+  ],
+  "bytes_before": 314903,
+  "bytes_after": 15390
+ }
+}

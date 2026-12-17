@@ -201,7 +201,8 @@ img {
   text-decoration: none;
   background-size: auto 60%;
   background-position: center;
-  background-image: url("../images/phone.png");
+  /* the original photo (images/phone.png), as a card-size WebP copy: 55 KB instead of 630 KB */
+  background-image: url("../images/thumbs/cards/phone.webp");
 }
 
 .thumb.bphone:hover {
@@ -215,9 +216,12 @@ img {
   display: flex;
   color: #000;
   text-decoration: none;
-  background-size: auto 82%;
+  /* Our Ice thermos, modelled by hand from the campaign pictures; turns on hover (SPINS.ourice) */
+  background-size: auto 60%;
   background-position: center;
-  background-image: url("../images/ice-cover.png");
+  background-image: url("../images/3d/ourice-still.webp");
+  --spin-h: 60%;
+  --spin-ar: 240 / 511;
 }
 
 .thumb.ice:hover {
@@ -242,6 +246,177 @@ img {
   background-color: #d2d2d2;
 }
 
+/* ShieldFont in 3D: the two panels of the Awwwards Blender scene (same textures), drawn by the browser.
+   The glass sheet blurs whatever is behind it, so on dark mode it turns dark frosted glass instead of white. */
+.thumb.shieldfont.has-3d {
+  position: relative;
+  isolation: isolate;
+  background-image: none;
+}
+
+.sf3d {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 52%;
+  height: 52%;
+  aspect-ratio: 711 / 619;
+  transform: translate(-50%, -50%);
+  container-type: size;
+  pointer-events: none;
+}
+
+.sf3d-back,
+.sf3d-front {
+  position: absolute;
+  aspect-ratio: 5 / 4;
+  border-radius: 2.8% / 3.5%;
+}
+
+/* Camera as in the Blender shot: turned about 28 degrees and looking slightly down (eye above the panels) */
+.sf3d-back {
+  left: 28%;
+  top: 1%;
+  width: 72%;
+  transform-origin: 20% -60%;
+  transform: perspective(260cqw) rotateY(-28deg);
+  background: #262626 url("../images/3d/shieldfont-back-face.webp") center / 100% 100% no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2cqw 6cqw rgba(0, 0, 0, 0.18);
+}
+
+.sf3d-front {
+  left: -2%;
+  top: 11%;
+  width: 78%;
+  transform-origin: 35% -90%;
+  transform: perspective(260cqw) rotateY(-28deg);
+  overflow: hidden;
+  background-color: rgba(236, 236, 232, 0.5);
+  background-image: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0) 36%,
+    rgba(0, 0, 0, 0.05) 56%,
+    rgba(255, 255, 255, 0.12) 78%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  -webkit-backdrop-filter: blur(1.6cqw) saturate(1.05);
+  backdrop-filter: blur(1.6cqw) saturate(1.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), inset 0 0 2cqw rgba(255, 255, 255, 0.25),
+    0 2cqw 6cqw rgba(0, 0, 0, 0.12);
+}
+
+.sf3d-ink {
+  position: absolute;
+  inset: 0;
+  background-color: #5b5b59;
+  -webkit-mask: url("../images/3d/shieldfont-front-ink.webp") center / 100% 100% no-repeat;
+  mask: url("../images/3d/shieldfont-front-ink.webp") center / 100% 100% no-repeat;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sf3d-front {
+    background-color: rgba(236, 236, 232, 0.88);
+  }
+}
+
+/* The split, as on shieldfont.org but subtler: the back panel rises, the glass sheet drops.
+   Cards (homepage grid, about page): on hover or keyboard focus. Hero: a slow breath around a small split. */
+.sf3d-back,
+.sf3d-front {
+  transition: translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .thumb.shieldfont:hover .sf3d-back,
+  .cv-thumb.has-3d:hover .sf3d-back {
+    translate: 0 -6cqh;
+  }
+
+  .thumb.shieldfont:hover .sf3d-front,
+  .cv-thumb.has-3d:hover .sf3d-front {
+    translate: 0 3cqh;
+  }
+}
+
+.thumb.shieldfont:focus-visible .sf3d-back,
+.cv-thumb.has-3d:focus-visible .sf3d-back {
+  translate: 0 -6cqh;
+}
+
+.thumb.shieldfont:focus-visible .sf3d-front,
+.cv-thumb.has-3d:focus-visible .sf3d-front {
+  translate: 0 3cqh;
+}
+
+.shieldfontcover .sf3d-back {
+  animation: sf3dBreatheBack 15s cubic-bezier(0.37, 0, 0.63, 1) infinite both;
+}
+
+.shieldfontcover .sf3d-front {
+  animation: sf3dBreatheFront 12.5s cubic-bezier(0.37, 0, 0.63, 1) -4.2s infinite both;
+}
+
+@keyframes sf3dBreatheBack {
+  0%,
+  100% {
+    translate: 0 -3cqh;
+  }
+  50% {
+    translate: 0 -6cqh;
+  }
+}
+
+@keyframes sf3dBreatheFront {
+  0%,
+  100% {
+    translate: 0 1.5cqh;
+  }
+  50% {
+    translate: 0 3cqh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf3d-back,
+  .sf3d-front {
+    transition: none;
+  }
+
+  .shieldfontcover .sf3d-back {
+    animation: none;
+    translate: 0 -4.5cqh;
+  }
+
+  .shieldfontcover .sf3d-front {
+    animation: none;
+    translate: 0 2.25cqh;
+  }
+}
+
+/* ShieldFont hero */
+.projectbar100.cover.shieldfontcover.has-3d {
+  position: relative;
+  isolation: isolate;
+  background-image: none;
+}
+
+.shieldfontcover .sf3d {
+  top: 50%;
+  height: 44%;
+}
+
+/* About page: the small ShieldFont thumb */
+.cv-thumb.has-3d {
+  isolation: isolate;
+  overflow: visible;
+}
+
+.cv-thumb .sf3d {
+  top: 50%;
+  height: 120%;
+}
+
 .thumb.evolutionary {
   display: -webkit-box;
   display: -webkit-flex;
@@ -249,9 +424,12 @@ img {
   display: flex;
   color: #000;
   text-decoration: none;
-  background-size: auto 60%;
+  /* The wire and brass fitting in 3D (fal Seed3D from this card's picture); turns on hover around its brass foot (SPINS.fitting) */
+  background-size: auto 66%;
   background-position: center;
-  background-image: url("../images/evolutionary_thumb.png");
+  background-image: url("../images/3d/erasmus-fitting-still.webp");
+  --spin-h: 66%;
+  --spin-ar: 358 / 495;
 }
 
 .thumb.evolutionary:hover {
@@ -265,15 +443,120 @@ img {
   display: flex;
   color: #000;
   text-decoration: none;
-  background-size: auto 60%;
+  /* The 3D Vibe OS computer, front view. js/thumbnails-component.js turns it on hover. */
+  position: relative;
+  isolation: isolate;
+  background-size: auto 49.5%;
   background-position: center;
-  background-image: url("../images/vibe-os-thumb.png");
+  background-image: url("../images/3d/vibe-os-still.webp");
   background-color: transparent;
   background-repeat: no-repeat;
 }
 
 .thumb.vibeapps:hover {
   background-color: #d2d2d2;
+}
+
+/* Hover turn (js/thumbnails-component.js, SPINS): one frame of a 10 x 6 sheet of 60 frames, drawn exactly where the
+   card's still is. Each card sets --spin-h (height, as for its still's background-size), --spin-ar (frame shape)
+   and --spin-y (vertical centre). */
+.thumb.has-spin,
+.cv-thumb[data-spin] {
+  position: relative;
+  isolation: isolate;
+}
+
+.thumb.vibeapps {
+  --spin-h: 49.5%;
+  --spin-ar: 438 / 358;
+}
+
+.thumb-spin {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: var(--spin-y, 50%);
+  height: var(--spin-h, 49.5%);
+  aspect-ratio: var(--spin-ar, 438 / 358);
+  transform: translate(-50%, -50%);
+  background-repeat: no-repeat;
+  background-size: 1000% 600%;
+  background-position: 0% 0%;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Once the turn is loaded, only the 3D object shows: the card's still goes away. (Three classes, so it beats each
+   card's own background-image rule, wherever that sits in this file.) */
+.thumb.has-spin.spin-ready {
+  background-image: none;
+}
+
+.thumb.spin-ready .thumb-spin,
+.cv-thumb.spin-ready .thumb-spin {
+  visibility: visible;
+}
+
+/* About page: the small thumbs turn too. The still is an <img> of the same frame, at the same height. */
+.cv-thumb[data-spin] .spin-still {
+  height: var(--cv-h, 60px);
+  width: auto;
+  max-width: none;
+}
+
+.cv-thumb[data-spin] .thumb-spin {
+  height: var(--cv-h, 60px);
+  top: 50%;
+}
+
+.cv-thumb.spin-ready .spin-still {
+  visibility: hidden;
+}
+
+.cv-thumb[data-spin="mysig"],
+.cv-thumb[data-spin="myhangs"] {
+  --cv-h: 64px;
+  --spin-ar: 274 / 562;
+}
+
+.cv-thumb[data-spin="megatable"] {
+  --cv-h: 42px;
+  --spin-ar: 548 / 373;
+}
+
+.cv-thumb[data-spin="feedpeek"] {
+  --cv-h: 62px;
+  --spin-ar: 374 / 528;
+}
+
+.cv-thumb[data-spin="ourice"] {
+  --cv-h: 44px;
+  --spin-ar: 240 / 511;
+}
+
+.cv-thumb[data-spin="barxp"] {
+  --cv-h: 44px;
+  --spin-ar: 372 / 495;
+}
+
+.cv-thumb[data-spin="guapore"] {
+  --cv-h: 48px;
+  --spin-ar: 452 / 457;
+}
+
+.cv-thumb[data-spin="fitting"] {
+  --cv-h: 50px;
+  --spin-ar: 358 / 495;
+}
+
+.cv-thumb[data-spin="fridge"] {
+  --cv-h: 46px;
+  --spin-ar: 420 / 489;
+}
+
+.cv-thumb[data-spin="winepopper"] {
+  --cv-h: 46px;
+  --spin-ar: 100 / 577;
 }
 
 .thumb.tide {
@@ -348,9 +631,13 @@ img {
   display: -webkit-flex;
   display: -ms-flexbox;
   display: flex;
-  background-image: url("../images/feed-peek-logo-800.png");
-  background-size: auto 85%;
-  background-repeat: none;
+  /* Feed Peek on a 3D iPad Pro, front then back; turns on hover (SPINS.feedpeek) */
+  background-image: url("../images/3d/ipad-feedpeek-still.webp");
+  background-size: auto 62%;
+  background-position: 50% 50%;
+  background-repeat: no-repeat;
+  --spin-h: 62%;
+  --spin-ar: 374 / 528;
   color: #000;
   text-decoration: none;
 }
@@ -398,9 +685,12 @@ img {
   display: -webkit-flex;
   display: -ms-flexbox;
   display: flex;
-  background-image: url("../images/barxp.png");
-  background-size: auto 85%;
-  background-repeat: none;
+  /* Bar Experience badge, the real artwork cut out and given depth; turns on hover (SPINS.barxp) */
+  background-image: url("../images/3d/barxp-still.webp");
+  background-size: auto 54%;
+  background-repeat: no-repeat;
+  --spin-h: 54%;
+  --spin-ar: 372 / 495;
   color: #000;
   text-decoration: none;
 }
@@ -453,8 +743,13 @@ img {
 }
 
 .thumb.megatable {
-  background-image: url("../images/megatable_thumb.png");
+  /* The MEGA TABLE home page on a 3D MacBook Pro; turns on hover (SPINS.megatable) */
+  background-image: url("../images/3d/macbook-megatable-still.webp");
   background-size: auto 50%;
+  background-position: 50% 50%;
+  background-repeat: no-repeat;
+  --spin-h: 50%;
+  --spin-ar: 548 / 373;
   color: #000;
   text-decoration: none;
 }
@@ -542,9 +837,12 @@ img {
 }
 
 .thumb.wp {
-  background-image: url("../images/wine-amarelo1-4ec359695a266ed68916201524771260-640-0.png");
-  background-position: 50% 55%;
-  background-size: auto 50%;
+  /* Winepopper, modelled by hand from the product photos; turns on hover (SPINS.winepopper) */
+  background-image: url("../images/3d/winepopper-still.webp");
+  background-position: 50% 50%;
+  background-size: auto 54%;
+  --spin-h: 54%;
+  --spin-ar: 100 / 577;
   background-repeat: no-repeat;
   background-attachment: scroll;
   color: #000;
@@ -569,9 +867,12 @@ img {
 }
 
 .thumb.fridge {
-  background-image: url("../images/fridge.png");
-  background-position: 50% 60%;
-  background-size: auto 60%;
+  /* The gaming fridge in 3D (fal Seed3D from this card's picture); turns on hover (SPINS.fridge) */
+  background-image: url("../images/3d/heineken-fridge-still.webp");
+  background-position: 50% 50%;
+  background-size: auto 58%;
+  --spin-h: 58%;
+  --spin-ar: 420 / 489;
   color: #000;
   text-decoration: none;
   filter: saturate(90%);
@@ -601,9 +902,12 @@ img {
 
 .thumb.comboakounb {
   overflow: hidden;
-  background-image: url("../images/0combo.png");
+  /* The Guaporé poster and record in 3D; a full turn on hover, like the others (SPINS.guapore) */
+  background-image: url("../images/3d/guapore-still.webp");
   background-position: 50% 50%;
-  background-size: auto 90%;
+  background-size: auto 58%;
+  --spin-h: 58%;
+  --spin-ar: 452 / 457;
   color: #000;
   text-decoration: none;
 }
@@ -614,9 +918,14 @@ img {
 
 .thumb.mysig {
   overflow: hidden;
-  background-image: url("../images/mysigthumb.png");
+  /* The MY-SIG app on the film's 3D iPhone; turns on hover (SPINS.mysig) */
+  background-image: url("../images/3d/iphone-mysig-still.webp");
   background-position: 50% 55%;
   background-size: auto 55%;
+  background-repeat: no-repeat;
+  --spin-h: 55%;
+  --spin-ar: 274 / 562;
+  --spin-y: 52.25%;
   color: #000;
   text-decoration: none;
 }
@@ -1030,6 +1339,19 @@ img {
   height: 60px;
 }
 
+/* Credit for the CC BY 3D models in the homepage and about thumbnails */
+.model-credits {
+  padding: 8px 12px;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  opacity: 0.6;
+}
+
+.model-credits a {
+  color: inherit;
+}
+
 .contactbye.respiro {
   -webkit-box-orient: vertical;
   -webkit-box-direction: normal;
@@ -1416,6 +1738,32 @@ img {
   background-position: 50% 50%;
   background-size: auto 75%;
   background-repeat: no-repeat;
+}
+
+/* MY-Hangs project page */
+.projectbar100.cover.myhangs {
+  background-color: #d2d2d2;
+  /* The My Hangs app's real home map (screenshot of /map, sample data) on the film's 3D iPhone */
+  background-image: url("../images/myhangs/hero-iphone.webp");
+  background-position: 50% 50%;
+  background-size: auto 78%;
+  background-repeat: no-repeat;
+}
+
+.myhangs-film {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background-color: #000;
+}
+
+.myhangs-still {
+  display: block;
+  width: 90%;
+  height: auto;
+  margin: auto;
+  border-radius: 12px;
 }
 
 .projectbar100.cover.phonecover {

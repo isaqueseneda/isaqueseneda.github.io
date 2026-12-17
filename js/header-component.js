@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded", function () {
   headerContainer.innerHTML = `
       <img
         id="isaac-img"
-        src="${rootPath}images/cv-mini.png"
+        src="${rootPath}images/thumbs/cv-mini.webp"
         style="
           margin: 20px;
           z-index: 99;
