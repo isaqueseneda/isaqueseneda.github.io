@@ -3222,3 +3222,40 @@ img {
   background-color: #d2d2d2;
   color: gray;
 }
+
+/* Project page heroes (data-hero-turn, js/thumbnails-component.js): the matching 3D object. Its still shows at once;
+   the turning version (an animated WebP that loops) replaces it once loaded. Reduced motion keeps the still.
+   Each hero sets --hero-h (object height) and, for wide objects, --hero-w. Placed last so it beats each hero's own
+   background-image rule. */
+.projectbar100.cover.hero-3d {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-image: none;
+}
+
+.hero-3d .hero-still,
+.hero-3d .hero-turn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: var(--hero-h, 75%);
+  width: auto;
+  max-width: var(--hero-w, 90%);
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-3d .hero-turn {
+  visibility: hidden;
+}
+
+.hero-3d.hero-turning .hero-turn {
+  visibility: visible;
+}
+
+.hero-3d.hero-turning .hero-still {
+  visibility: hidden;
+}

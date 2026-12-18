@@ -415,9 +415,54 @@ function setupSpinThumbs(root) {
   });
 }
 
+// Project page heroes ([data-hero-turn]): the still shows at once; the turning version (an animated WebP, about
+// 0.5 to 1 MB) loads only after the page itself has loaded and the hero is on screen, then loops. Reduced motion and
+// Save-Data keep the still and never download it.
+function setupHeroTurns(root) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const saveData = navigator.connection && navigator.connection.saveData;
+  root.querySelectorAll("[data-hero-turn]").forEach((hero) => {
+    if (saveData || hero.dataset.heroReady) return;
+    hero.dataset.heroReady = "1";
+    let img = null;
+    const start = () => {
+      if (reduce.matches || img) return;
+      img = new Image();
+      img.className = "hero-turn";
+      img.alt = "";
+      img.decoding = "async";
+      img.onload = () => {
+        if (!reduce.matches) hero.classList.add("hero-turning");
+      };
+      img.src = hero.dataset.heroTurn;
+      hero.appendChild(img);
+    };
+    if (reduce.addEventListener) {
+      reduce.addEventListener("change", () => {
+        if (reduce.matches) hero.classList.remove("hero-turning");
+        else if (img && img.complete) hero.classList.add("hero-turning");
+        else start();
+      });
+    }
+    const go = () => {
+      if (!("IntersectionObserver" in window)) return start();
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          start();
+        }
+      });
+      io.observe(hero);
+    };
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+  });
+}
+
 // Auto-render when imported
 document.addEventListener("DOMContentLoaded", () => {
   const placeholder = document.querySelector(".thumbnails-placeholder");
   if (placeholder) placeholder.innerHTML = renderTheSection();
   setupSpinThumbs(document);
+  setupHeroTurns(document);
 });

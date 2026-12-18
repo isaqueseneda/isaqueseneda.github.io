@@ -753,6 +753,8 @@
                
                function categorizeAward(level) {
                const upperLevel = level.toUpperCase();
+               // Talks are not medals: they get a mic and their own count (not "BEST SPEAKER", which is a contest prize).
+               if (upperLevel === 'SPEAKER' || upperLevel === 'GUEST LECTURER') return 'MIC';
                if (upperLevel.includes('GOLD') || upperLevel === 'NATIONAL CHAMPION' || upperLevel.includes('PENCIL')) return 'GOLD';
                if (upperLevel.includes('SILVER') || upperLevel === 'NATIONAL VICE-CHAMPION') return 'SILVER';
                if (upperLevel.includes('BRONZE') || upperLevel === 'NATIONAL 3RD PLACE') return 'BRONZE';
@@ -765,7 +767,7 @@
                awards.forEach(award => {
                    const category = categorizeAward(award.level);
                    if (!summary[award.competition]) {
-                       summary[award.competition] = { GOLD: 0, SILVER: 0, BRONZE: 0, SHORTLIST: 0, OTHER: 0 };
+                       summary[award.competition] = { GOLD: 0, SILVER: 0, BRONZE: 0, SHORTLIST: 0, OTHER: 0, MIC: 0 };
                    }
                    summary[award.competition][category] += 1;
                });
@@ -786,7 +788,7 @@
                if (Object.keys(others).length > 0) {
                    structuredSummary.push({
                        competition: 'OTHERS',
-                       counts: Object.entries(others)
+                       counts: Object.entries(others).filter(([_, c]) => c > 0)
                    });
                }
                
@@ -801,6 +803,7 @@
                'SHORTLIST': 'https://images.emojiterra.com/twitter/v14.0/128px/1f9fe.png', // 🧾
                'JURY': 'https://em-content.zobj.net/source/twitter/408/judge_1f9d1-200d-2696-fe0f.png', // ⚖️
                'SPECIAL': 'https://em-content.zobj.net/source/twitter/376/pencil_270f-fe0f.png', // ✏️ (e.g., D&AD Wood Pencil)
+               'MIC': 'https://images.emojiterra.com/twitter/v14.0/128px/1f399.png', // 🎙️ studio mic (talks: SPEAKER, GUEST LECTURER); 🎤 has music notes and reads as a blue squiggle at 14 px
                'OTHER': 'https://images.emojiterra.com/twitter/v14.0/128px/1f3c5.png', // 🏅 (Fallback)
                'MISC': 'https://images.emojiterra.com/twitter/v14.0/128px/1f3f4-2620.png' // 🏴‍☠️ (UvA "pirated classes")
                };
