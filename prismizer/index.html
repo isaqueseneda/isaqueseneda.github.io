@@ -1,0 +1,195 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Open Prismizer</title>
+<meta name="description" content="A playable vocal harmonizer. Sing one note, hold a chord, and hear your own voice come back as the chord.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Open Prismizer">
+<meta property="og:description" content="Sing one note, hold a chord, and hear your own voice come back as the chord. In your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://isaque.me/prismizer/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14171b">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+<div class="app booting" id="app">
+
+  <div class="brand">
+    <span class="wordmark">Open Prismizer</span>
+    <span class="tagline">Sing one note, hold a chord: your voice comes back as the chord.</span>
+    <span class="brand-right">
+      <button type="button" class="btn small" id="web-midi" title="Use a MIDI keyboard">Connect MIDI</button>
+    </span>
+  </div>
+
+  <header class="strip">
+    <div class="meter" title="Input level, after the input gain. The line is the gate: below it your voice is silenced">
+      <span>IN</span><span class="m-track"><i id="in-fill"></i><span class="m-gate" id="in-gate" hidden></span></span><span class="m-val" id="in-val">-60 dB</span>
+    </div>
+    <div class="pitch quiet" id="pitch" title="The pitch you are singing">
+      <b id="pitch-note">—</b>
+      <span class="cents"><i id="pitch-cents"></i></span>
+      <small id="pitch-label">sing something</small>
+    </div>
+    <div class="meter" title="Output peak, before the soft limiter">
+      <span>OUT</span><span class="m-track"><i id="out-fill"></i></span><span class="m-val" id="out-val">0.00</span>
+    </div>
+    <div class="delay" title="Delay from your voice to your ears: the engine plus your browser and audio device">
+      <span>Delay</span><b id="delay">-</b>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="btn-record" title="Record a take to your downloads (Shift+R)"><span class="dot"></span><span id="rec-label">Record</span></button>
+      <button type="button" class="btn" id="btn-panic" title="Silence everything (Esc)">Panic</button>
+      <button type="button" class="btn" id="btn-bypass" title="Hear your untreated voice (Shift+B)">Bypass</button>
+      <button type="button" class="btn icon" id="btn-help" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.2a1.9 1.9 0 1 1 2.6 1.8c-.6.3-.8.6-.8 1.2v.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></svg>
+      </button>
+      <button type="button" class="btn icon" id="btn-settings" title="Settings: input, MIDI, latency, touch" aria-label="Settings">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h9M14 12h0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="10.5" cy="4" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="5.5" cy="8" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12.5" cy="12" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden><span id="banner-text"></span><button type="button" class="btn" id="banner-action" hidden></button></div>
+
+  <main class="controls">
+    <section class="group">
+      <h2>Mix</h2>
+      <div class="knobs" id="g-mix"></div>
+    </section>
+    <section class="group">
+      <h2>Tune</h2>
+      <div class="knobs" id="g-tune">
+        <label class="field"><span>Key</span><select id="key"></select></label>
+        <label class="field"><span>Scale</span><select id="scale"></select></label>
+      </div>
+    </section>
+    <section class="group">
+      <h2>Choir</h2>
+      <div class="knobs" id="g-choir"></div>
+    </section>
+    <section class="group">
+      <h2>Tone</h2>
+      <div class="knobs" id="g-tone"></div>
+    </section>
+  </main>
+
+  <section class="keyboard">
+    <svg class="prism" id="prism" viewBox="0 0 1000 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <div class="piano" id="piano"></div>
+    <div class="piano-status">
+      <span id="held">Nothing held</span>
+      <span class="hint" id="hint"></span>
+      <span id="octave">Octave 4 · Z and X to change</span>
+    </div>
+  </section>
+
+  <footer class="status">
+    <span id="io">-</span>
+    <span class="msg" id="message"></span>
+  </footer>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<aside class="drawer" id="drawer" hidden aria-label="Settings">
+  <header>
+    <h1>Settings</h1>
+    <button type="button" class="btn" id="drawer-close">Done</button>
+  </header>
+  <section>
+    <h2>Audio</h2>
+    <label class="field"><span>Input</span><select id="s-input"></select></label>
+    <div class="row">
+      <label class="field web-hide"><span>Input channel</span><select id="s-channel"></select></label>
+      <label class="field"><span>Latency</span><select id="s-mode"></select></label>
+    </div>
+    <label class="field web-hide"><span>Output</span><select id="s-output"></select></label>
+    <p id="s-mode-desc"></p>
+  </section>
+  <section>
+    <h2>MIDI</h2>
+    <label class="field"><span>MIDI input</span><select id="s-midi"></select></label>
+    <label class="field"><span>Controller</span><select id="s-controller">
+      <option value="keyboard">Keyboard: notes start and stop with the keys</option>
+      <option value="pads">Pads without note-off (Launchpad X in aftertouch mode)</option>
+    </select></label>
+  </section>
+  <section>
+    <h2>Touch</h2>
+    <div class="knobs" id="g-touch"></div>
+  </section>
+  <section>
+    <h2>Levels</h2>
+    <div class="knobs" id="g-levels"></div>
+  </section>
+  <section>
+    <h2 class="web-hide">Takes</h2>
+    <p class="path web-hide" id="s-takes"></p>
+    <div class="row">
+      <button type="button" class="btn web-hide" id="s-open-takes">Show takes</button>
+      <button type="button" class="btn" id="s-reset">Reset controls</button>
+    </div>
+  </section>
+  <section class="about">
+    <h2>About</h2>
+    <p><b id="s-version">Open Prismizer</b>, a playable vocal harmonizer, running in your browser. Every harmony is your real voice, moved to a new pitch: there is no synthesizer underneath.</p>
+    <p>Inspired by the Prismizer, the vocal sound Francis Starlite created with Francis and the Lights. A demo by Seneda &amp; Abrucio, not affiliated with or endorsed by Francis and the Lights. Free software under the GNU GPL, version 3 or later.</p>
+  </section>
+</aside>
+
+<div class="help" id="help" hidden role="dialog" aria-label="Keyboard shortcuts">
+  <h1>Keyboard</h1>
+  <dl>
+    <dt>A S D F G H J K L ; '</dt><dd>white keys, C to F. Hold to sound.</dd>
+    <dt>W E T Y U O P</dt><dd>black keys</dd>
+    <dt>Z / X</dt><dd>octave down / up</dd>
+    <dt>Space</dt><dd>release every note</dd>
+    <dt>Esc</dt><dd>panic: silence everything until you resume</dd>
+    <dt>Enter</dt><dd>resume after a panic</dd>
+    <dt>Shift+R</dt><dd>start or stop recording (the take goes to your downloads)</dd>
+    <dt>Shift+B</dt><dd>bypass: hear your untreated voice</dd>
+    <dt>Shift+L</dt><dd>lead (your tuned voice) on or off</dd>
+    <dt>?</dt><dd>this list</dd>
+    <dt>Knobs</dt><dd>drag up or down, scroll, or use the arrow keys. Double-click to reset. Hold Shift for fine moves.</dd>
+  </dl>
+</div>
+
+<div class="start" id="start">
+  <div class="start-card">
+    <svg class="start-prism" viewBox="0 0 320 120" aria-hidden="true">
+      <path d="M8 60 C 40 40, 60 80, 92 60 S 130 50, 140 60" fill="none" stroke="#e9ecef" stroke-width="3" stroke-linecap="round"/>
+      <path d="M160 20 L200 100 L120 100 Z" fill="#262b31" stroke="#8e97a1" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M182 62 L312 22" stroke="#ff6870" stroke-width="3" stroke-linecap="round"/>
+      <path d="M184 66 L312 50" stroke="#ffb52e" stroke-width="3" stroke-linecap="round"/>
+      <path d="M186 70 L312 78" stroke="#42d392" stroke-width="3" stroke-linecap="round"/>
+      <path d="M188 74 L312 106" stroke="#86a8ff" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <h1>Open Prismizer</h1>
+    <p class="start-lede">Sing one note. Hold a chord. Your own voice comes back as the chord.</p>
+    <div class="start-buttons">
+      <button type="button" class="start-btn primary" id="start-mic">
+        <b>Sing into your microphone</b>
+        <span>Put on headphones first</span>
+      </button>
+      <button type="button" class="start-btn" id="start-demo">
+        <b>Hear it with a demo voice</b>
+        <span>No microphone needed</span>
+      </button>
+    </div>
+    <p class="start-how">Play the chord with the keys A to ' on your computer keyboard, by tapping the piano, or with a MIDI keyboard.</p>
+    <p class="start-error" id="start-error" hidden></p>
+    <p class="start-by">A demo by Seneda &amp; Abrucio</p>
+  </div>
+</div>
+
+<script src="web.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

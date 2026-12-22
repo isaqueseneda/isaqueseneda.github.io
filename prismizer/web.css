@@ -1,0 +1,126 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+
+   What only the web page has: the name bar on top, the start screen, and the
+   settings a browser does not need (input channel, output, takes folder). */
+
+.web-hide { display: none !important; }
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 10px 18px 9px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.wordmark {
+  font: 800 15px/1 var(--display);
+  font-stretch: 118%;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  background: linear-gradient(90deg, var(--ray1), var(--ray2), var(--ray3), var(--ray4));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.tagline {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.brand-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.btn.small { padding: 4px 10px; font-size: 12px; }
+.btn.small.connected { color: var(--ray3); border-color: var(--ray3); }
+
+/* ------------------------------------------------------------ start screen */
+
+.start {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at 50% 30%, #1f242a 0%, var(--bg) 70%);
+  overflow-y: auto;
+}
+.start[hidden] { display: none !important; }
+.start-card {
+  width: min(560px, 100%);
+  text-align: center;
+}
+.start-prism { width: min(320px, 80%); height: auto; margin-bottom: 6px; }
+.start h1 {
+  margin: 0;
+  font: 800 clamp(34px, 7vw, 52px)/1 var(--display);
+  font-stretch: 118%;
+  letter-spacing: -.01em;
+}
+.start-lede {
+  margin: 12px auto 26px;
+  max-width: 30em;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.45;
+}
+.start-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 520px) { .start-buttons { grid-template-columns: 1fr; } }
+.start-btn {
+  display: grid;
+  gap: 4px;
+  padding: 16px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: center;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.start-btn:hover { background: var(--raised-hi); border-color: var(--muted); }
+.start-btn:active { transform: scale(.99); }
+.start-btn b { font: 700 15px/1.2 var(--display); font-stretch: 108%; }
+.start-btn span { color: var(--muted); font-size: 12.5px; }
+.start-btn.primary { border-color: var(--ray3); }
+.start-btn[disabled] { opacity: .5; cursor: progress; }
+.start-how { margin: 20px auto 0; max-width: 32em; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.start-error { margin: 14px auto 0; color: var(--warn); font-size: 13px; line-height: 1.5; }
+.start-by { margin: 28px 0 0; color: var(--faint); font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+
+/* ------------------------------------------------------------------ phones
+   The desktop layout fits everything in one window. On a phone the page
+   scrolls instead: the meters, then the piano (wide enough to tap, scrolled
+   sideways by dragging above it), then the knobs. */
+@media (max-width: 760px) {
+  .tagline { display: none; }
+  body { overflow-x: hidden; overflow-y: auto; }
+  .app { height: auto; min-height: 100%; }
+  .brand { order: 0; padding: 10px 12px; }
+  .strip { order: 1; flex-wrap: wrap; gap: 10px 12px; padding: 10px 12px; }
+  .strip .meter { flex: 1 1 38%; min-width: 0; grid-template-columns: 28px 1fr 48px; }
+  .strip .pitch { flex: 1 1 100%; order: -1; }
+  .actions { flex: 1 1 100%; margin-left: 0; flex-wrap: wrap; }
+  .banner { order: 2; }
+  .app > .keyboard {
+    order: 3;
+    flex: 0 0 auto;
+    height: 330px;
+    padding: 8px 12px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .keyboard .prism { flex: 0 0 96px; position: sticky; left: 0; width: calc(100vw - 24px); }
+  .keyboard .piano { flex: 0 0 190px; min-width: 980px; max-height: none; }
+  .keyboard .piano-status { position: sticky; left: 0; width: calc(100vw - 24px); }
+  .controls { order: 4; }
+  .status { order: 5; flex-wrap: wrap; }
+}
