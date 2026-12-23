@@ -319,10 +319,22 @@ img {
   }
 }
 
-/* Turned round by dragging: the dark card is now in front, and shows its blank back */
+/* Turned round by dragging: the dark card is now in front. It turns to smoked glass, its text showing through from behind. */
 .sf3d-turned .sf3d-back {
   z-index: 1;
+  background-color: transparent;
   background-image: none;
+  -webkit-backdrop-filter: blur(0.8cqw);
+  backdrop-filter: blur(0.8cqw);
+}
+
+.sf3d-turned .sf3d-back::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url("../images/3d/shieldfont-back-face.webp") center / 100% 100% no-repeat;
+  opacity: 0.55;
 }
 
 /* Cards (homepage grid, about page): on hover or keyboard focus the camera comes in on the top right corner of the panels.
@@ -338,13 +350,14 @@ img {
 
 .thumb .sf3d,
 .cv-thumb .sf3d {
-  transition: transform 1.1s cubic-bezier(0.3, 0.1, 0.15, 1), height 1.1s cubic-bezier(0.3, 0.1, 0.15, 1);
+  transition: left 1.1s cubic-bezier(0.3, 0.1, 0.15, 1), transform 1.1s cubic-bezier(0.3, 0.1, 0.15, 1), height 1.1s cubic-bezier(0.3, 0.1, 0.15, 1);
 }
 
 @media (hover: hover) {
   .thumb.shieldfont:hover .sf3d {
-    height: 150%;
-    transform: translate(-75%, -15.5%);
+    left: 100%;
+    height: 146%;
+    transform: translate(calc(-99% - 44px), -14%); /* the same free space on the right at every width */
   }
 
   .cv-thumb.has-3d:hover .sf3d {
@@ -364,8 +377,9 @@ img {
 }
 
 .thumb.shieldfont:focus-visible .sf3d {
-  height: 150%;
-  transform: translate(-75%, -15.5%);
+  left: 100%;
+  height: 146%;
+  transform: translate(calc(-99% - 44px), -14%);
 }
 
 .cv-thumb.has-3d:focus-visible .sf3d {
@@ -550,6 +564,23 @@ img {
   max-width: none;
   transform: translate(-50%, -50%);
   pointer-events: none;
+}
+
+/* These rest a little below the middle. The same numbers are in CY in tools/lab3d/render.mjs. */
+.thumb[data-lab="macbook"] {
+  --spin-y: 57%;
+}
+
+.thumb[data-lab="feedpeek"] {
+  --spin-y: 55%;
+}
+
+.thumb[data-lab="fridge"] {
+  --spin-y: 53%;
+}
+
+.thumb[data-lab="winepopper"] {
+  --spin-y: 52.5%;
 }
 
 .lab-canvas {

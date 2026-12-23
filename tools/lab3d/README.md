@@ -4,7 +4,7 @@ The objects are three.js scenes (`src/objects/`, one file each), but the site do
 
 - `src/clips.js`: the small player that loads with every page. Clips are fetched one by one, nearest first, after the page itself.
 - `src/lab.js`: 3D mode. The object turns on its upright axis and is drawn only while something moves. A click makes it do its thing: lid off, door open, a class starts, a shot of gas (an object's `tap`: "shot" or "spin"; otherwise it opens and closes). `src/drag.js`: dragging. `src/panels.js`: ShieldFont, which is plain CSS. `src/stage.js`: renderer, light, camera. `src/kit.js`: shared materials.
-- `npm install`, then `node build.mjs`: writes `js/lab3d/`. The folder is emptied and rewritten, so never edit it by hand.
+- `npm install`, then `node build.mjs`: writes `js/lab3d/`. The folder is emptied and rewritten, so never edit it by hand. It also stamps the CSS and script addresses in every page, so run it after any CSS change too: that is what makes a normal reload show the new version.
 - `python3 serve.py`: the site on http://127.0.0.1:8931, without caching.
 
 ## Changing how an object looks or moves

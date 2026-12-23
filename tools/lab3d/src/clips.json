@@ -2,7 +2,7 @@
  "boringphone": {
   "card": {
    "file": "boringphone-card",
-   "v": "4561edda",
+   "v": "1cbe50e5",
    "k": 0.6,
    "cy": 0.5,
    "w": 1200,
@@ -11,7 +11,7 @@
   },
   "mini": {
    "file": "boringphone-mini",
-   "v": "0d32ddd5",
+   "v": "68970848",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -20,7 +20,7 @@
   },
   "hero": {
    "file": "boringphone-hero",
-   "v": "6bac613f",
+   "v": "3e05d499",
    "k": 0.6,
    "cy": 0.5,
    "w": 1890,
@@ -31,25 +31,25 @@
  "macbook": {
   "card": {
    "file": "macbook-card",
-   "v": "9ee9ab06",
+   "v": "41b92888",
    "k": 0.5,
-   "cy": 0.5,
+   "cy": 0.57,
    "w": 1760,
    "h": 800,
    "loop": 4
   },
   "tall": {
    "file": "macbook-tall",
-   "v": "3072fb9e",
+   "v": "8218fbc3",
    "k": 0.5,
-   "cy": 0.5,
+   "cy": 0.57,
    "w": 720,
    "h": 800,
    "loop": 4
   },
   "mini": {
    "file": "macbook-mini",
-   "v": "9708bf6e",
+   "v": "dc656518",
    "k": 0.875,
    "cy": 0.5,
    "w": 392,
@@ -58,7 +58,7 @@
   },
   "hero": {
    "file": "macbook-hero",
-   "v": "0de16a20",
+   "v": "6876b1a1",
    "k": 0.657,
    "cy": 0.5,
    "w": 1890,
@@ -98,7 +98,7 @@
  "barxp": {
   "card": {
    "file": "barxp-card",
-   "v": "b4c375cc",
+   "v": "3504dba2",
    "k": 0.54,
    "cy": 0.5,
    "w": 1200,
@@ -107,7 +107,7 @@
   },
   "mini": {
    "file": "barxp-mini",
-   "v": "835493dd",
+   "v": "0673f9c8",
    "k": 0.9167,
    "cy": 0.5,
    "w": 392,
@@ -116,7 +116,7 @@
   },
   "hero": {
    "file": "barxp-hero",
-   "v": "1540f9c3",
+   "v": "3678b8c8",
    "k": 0.715,
    "cy": 0.5,
    "w": 1890,
@@ -127,7 +127,7 @@
  "ourice": {
   "card": {
    "file": "ourice-card",
-   "v": "f3aab77e",
+   "v": "57da1f65",
    "k": 0.6,
    "cy": 0.5,
    "w": 1200,
@@ -136,7 +136,7 @@
   },
   "mini": {
    "file": "ourice-mini",
-   "v": "4f343e48",
+   "v": "4a315df1",
    "k": 0.9167,
    "cy": 0.5,
    "w": 392,
@@ -145,7 +145,7 @@
   },
   "hero": {
    "file": "ourice-hero",
-   "v": "747a9d4d",
+   "v": "8050a41d",
    "k": 0.734,
    "cy": 0.5,
    "w": 1890,
@@ -156,16 +156,16 @@
  "fridge": {
   "card": {
    "file": "fridge-card",
-   "v": "8469b21b",
+   "v": "98a2c38f",
    "k": 0.58,
-   "cy": 0.5,
+   "cy": 0.53,
    "w": 1200,
    "h": 800,
    "loop": 4
   },
   "mini": {
    "file": "fridge-mini",
-   "v": "c361e89a",
+   "v": "3ed5dd15",
    "k": 0.9583,
    "cy": 0.5,
    "w": 392,
@@ -174,7 +174,7 @@
   },
   "hero": {
    "file": "fridge-hero",
-   "v": "34f5c39d",
+   "v": "5d4ff531",
    "k": 0.715,
    "cy": 0.5,
    "w": 1890,
@@ -185,16 +185,16 @@
  "feedpeek": {
   "card": {
    "file": "feedpeek-card",
-   "v": "458362f9",
+   "v": "e9d6a4a2",
    "k": 0.62,
-   "cy": 0.5,
+   "cy": 0.55,
    "w": 1760,
    "h": 800,
    "loop": 2.4
   },
   "mini": {
    "file": "feedpeek-mini",
-   "v": "df644cac",
+   "v": "168924a3",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -203,7 +203,7 @@
   },
   "hero": {
    "file": "feedpeek-hero",
-   "v": "b9b31291",
+   "v": "a89dc77a",
    "k": 0.773,
    "cy": 0.5,
    "w": 2538,
@@ -214,30 +214,30 @@
  "winepopper": {
   "card": {
    "file": "winepopper-card",
-   "v": "3cd6d595",
+   "v": "3be2feda",
    "k": 0.54,
-   "cy": 0.5,
+   "cy": 0.525,
    "w": 1200,
    "h": 800,
-   "loop": 1.4
+   "loop": 0
   },
   "mini": {
    "file": "winepopper-mini",
-   "v": "75608314",
+   "v": "9acc0cf2",
    "k": 0.9583,
    "cy": 0.5,
    "w": 392,
    "h": 192,
-   "loop": 1.4
+   "loop": 0
   },
   "hero": {
    "file": "winepopper-hero",
-   "v": "45231928",
+   "v": "50ef40f0",
    "k": 0.813,
    "cy": 0.5,
    "w": 1890,
    "h": 1080,
-   "loop": 1.4
+   "loop": 0
   }
  },
  "fitting": {
@@ -286,7 +286,7 @@
  "guapore": {
   "card": {
    "file": "guapore-card",
-   "v": "76ee618c",
+   "v": "237a1324",
    "k": 0.58,
    "cy": 0.5,
    "w": 1200,
@@ -295,7 +295,7 @@
   },
   "mini": {
    "file": "guapore-mini",
-   "v": "4e8b6195",
+   "v": "dc685cc8",
    "k": 1,
    "cy": 0.5,
    "w": 392,

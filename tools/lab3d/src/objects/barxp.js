@@ -28,7 +28,7 @@ export async function build({ env, base }) {
   return { scene, elevation: 4 * deg, distance: DISTANCE, still: { size: 1.2125, x: -0.0003, y: -0.009 },
     pose(s, cam) {
       const h = s.h, t = s.time * BEAT; s.lx ??= 0; s.ly ??= 0; s.lx += (s.sx - s.lx) * 0.05; s.ly += (s.sy - s.ly) * 0.05; const x = s.sx + 0.5 * Math.sin(t) * h, y = s.sy + 0.4 * Math.cos(t) * h; f.set(s, (0.12 * s.sx + 0.1 * Math.sin(t)) * h + (s.free ? Math.PI * 2 * h : 0)); f.tilt.rotation.x = (-0.24 * s.sy + 0.06 * Math.cos(t)) * h; // in 3D mode a click also spins it once
-      if (!s.free) { cam.wide = lerp(1, (0.585 * cam.share) / 0.54, h); cam.centre = h; const c = (s.kind === "card" ? 0.15 : 0.02) * h; cam.look.y += c; cam.pos.y += c; } // straight in, no drifting aside
+      if (!s.free) { cam.wide = lerp(1, (0.67 * cam.share) / 0.54, h); cam.centre = h; const c = (s.kind === "card" ? 0.2 : 0.02) * h; cam.look.y += c; cam.pos.y += c; } // straight in, no drifting aside
       const dx = 0.012 * x * h, dy = (0.02 + 0.012 * y) * h, dz = 0.2 * h; rosette.position.set(P.r.x + dx, P.r.y + dy, P.r.z + dz); dome.position.set(P.d.x + dx, P.d.y + dy, P.d.z + dz); // green and white move as one piece
       left.position.set(P.l.x - 0.02 * h, P.l.y - 0.03 * h, P.l.z - 0.12 * h); rite.position.set(P.e.x + 0.02 * h, P.e.y - 0.03 * h, P.e.z - 0.16 * h); left.rotation.z = (-0.16 - 0.16 * s.lx + 0.05 * Math.sin(t - 0.9)) * h; rite.rotation.z = (0.16 - 0.16 * s.lx + 0.05 * Math.sin(t - 0.6)) * h; left.rotation.x = rite.rotation.x = (0.14 * s.ly + 0.07 * Math.sin(t - 1.2)) * h;
     } };

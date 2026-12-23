@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { paint } from "../kit.js";
 const cm = 1 / 23, FILL = 18.6;
 export async function bottle({ envMap, word, studio }) {
-  const outer = [[2.62, 0], [2.84, 0.1], [2.99, 0.3], [3.05, 0.65], [3.06, 1.2], [3.06, 11.4], [3.03, 12], [2.93, 12.6], [2.74, 13.2], [2.48, 13.8], [2.2, 14.4], [1.98, 15], [1.83, 15.7], [1.72, 16.6], [1.6, 17.8], [1.5, FILL], [1.42, 19.8], [1.35, 21], [1.32, 21.5], [1.44, 21.62], [1.48, 21.85], [1.44, 22.1], [1.32, 22.2], [1.3, 22.7]];
+  const outer = [[2.58, 0], [2.8, 0.1], [2.95, 0.3], [3.01, 0.65], [3.02, 1.2], [3.02, 6], [3.02, 12.1], [2.98, 12.7], [2.84, 13.2], [2.56, 13.75], [2.27, 14.2], [2.08, 14.75], [1.96, 15.4], [1.82, 16.6], [1.68, 17.9], [1.58, FILL], [1.49, 19.8], [1.42, 21], [1.38, 21.5], [1.46, 21.62], [1.49, 21.85], [1.45, 22.1], [1.34, 22.2], [1.3, 22.7]]; // measured on the film, 0:12
   const curve = new THREE.SplineCurve(outer.map(([r, y]) => new THREE.Vector2(r, y))), pts = curve.getPoints(400), N = 1024, prof = new Float32Array(N * 4), last = 23;
   { let k = 0; for (let i = 0; i < N; i++) { const y = (i / (N - 1)) * last; while (k < pts.length - 2 && pts[k + 1].y < y) k++; const a = pts[k], b = pts[k + 1], r = a.x + (b.x - a.x) * Math.min(1, Math.max(0, (y - a.y) / (b.y - a.y || 1))); prof.set([r, r - 0.28, 0, 1], i * 4); } }
   const profile = new THREE.DataTexture(prof, N, 1, THREE.RGBAFormat, THREE.FloatType); profile.minFilter = profile.magFilter = THREE.NearestFilter; profile.needsUpdate = true;
@@ -59,7 +59,7 @@ export async function bottle({ envMap, word, studio }) {
             if(++hits>9) break;
             if(b<a){ vec3 m=nIn(q); liquid=dot(q-vec3(0.,FILL,0.),up)<0.; vec3 e=refract(d,m,NG/(liquid?NB:1.)); if(dot(e,e)<.5||dot(d,m)>0.){ d=reflect(d,m); q+=m*.02; } else { d=e; q-=m*.02; in_=1; } }
             else { vec3 m=nOut(q); vec3 e=refract(d,-m,NG); if(dot(e,e)<.5||dot(d,m)<0.){ d=reflect(d,m); q-=m*.02; } else { // out through the far side
-                float c=1.-abs(dot(d,m)), y=(q.y-1.7)/7.7, x=atan(q.x,-q.z)*3.06/5.2; vec2 l=vec2(x,y-.5); float lab=1.-smoothstep(.40,.42,length(vec2(l.x,max(abs(l.y)-.12,0.)))); // the back label blocks most light
+                float c=1.-abs(dot(d,m)), y=(q.y-2.8)/7.7, x=atan(q.x,-q.z)*3.06/5.2; vec2 l=vec2(x,y-.5); float lab=1.-smoothstep(.40,.42,length(vec2(l.x,max(abs(l.y)-.12,0.)))); // the back label blocks most light
                 got+=T*light(e,0.)*(1.-.8*pow(c,5.))*(1.-.8*lab); w=0.; break; } }
           } else {
             float a=-inner(q), h=dot(q-vec3(0.,FILL,0.),up), v=dot(d,up), b=-h/v; bool cross_=b>0.; float t=cross_?min(a,b):a;
@@ -71,7 +71,7 @@ export async function bottle({ envMap, word, studio }) {
         }
         got+=w*T*light(d,3.)*.5; vec3 col=got+shine*1.25;
         // print: silver and green ink on the glass
-        vec4 k=over(label,vec2(ang*3.06/7.8+.5,(p.y-1.0)/8.6)), k2=over(neck,vec2(ang*R/1.42+.5,(p.y-14.9)/5.7)); if(k2.a>k.a) k=k2;
+        vec4 k=over(label,vec2(ang*3.06/7.8+.5,(p.y-2.1)/8.6)), k2=over(neck,vec2(ang*R/1.42+.5,(p.y-14.9)/5.7)); if(k2.a>k.a) k=k2;
         if(k.a>.01){ vec3 base=k.rgb; float lum=dot(base,vec3(.3,.5,.2)), sat=max(base.r,max(base.g,base.b))-min(base.r,min(base.g,base.b)), silver=smoothstep(.35,.6,lum)*(1.-smoothstep(.2,.4,sat)); vec3 rr=reflect(rd,n), diff=vec3(.42)+light(n,6.)*.45+light(-rd,6.)*.35, ink=base*(diff*mix(1.05,.55,silver)+light(rr,4.5)*mix(.05,.75,silver))+got*.25*silver+shine*.8; col=mix(col,ink,k.a*mix(1.,.93,silver)); }
         gl_FragColor=vec4(col*gain,1.);
         #include <tonemapping_fragment>

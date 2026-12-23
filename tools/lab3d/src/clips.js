@@ -70,7 +70,7 @@ class Clip {
 
 /* 3D mode on a project page: a click or a sideways drag loads it. The click also does what the object does (open, pour, spin). */
 function offer(x) {
-  const el = x.el, node = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; if (tag === "button") n.type = "button"; return n; }, open = node("button", "lab-open", "Turn it in 3D"), lib = new URL("lab.js", import.meta.url).href; let busy = false, lab = null, act = false, turned = 0, held = false; el.append(open);
+  const el = x.el, node = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; if (tag === "button") n.type = "button"; return n; }, open = node("button", "lab-open", "Turn it in 3D"), lib = new URL("lab.js" + new URL(import.meta.url).search, import.meta.url).href; let busy = false, lab = null, act = false, turned = 0, held = false; el.append(open);
   const start = async () => {
     if (busy || lab) return; busy = true; const load = node("div", "lab-loading"), label = node("span", "", "Loading 3D"), bar = node("i", ""); load.setAttribute("role", "status"); load.append(label, bar); el.append(load); el.classList.add("lab-busy"); open.hidden = true;
     try { const m = await import(lib); lab = await m.activate(el, (k) => bar.style.setProperty("--k", k)); x.play(false); x.off = true; x.drop(); open.textContent = "Exit 3D"; el.classList.add("lab-3d", "lab-live"); if (act) lab.act(); else { lab.turn(turned); if (held) lab.hold(); } }

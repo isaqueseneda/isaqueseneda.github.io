@@ -22,5 +22,5 @@ export async function build({ env, base }) {
     page.needsUpdate = true;
   };
   return { scene, elevation: 12 * deg, distance: DISTANCE, exposure: look.exposure, loop: 4, face: true, still: { size: 1.6077, x: -0.0004, y: -0.0712 },
-    pose(s, cam) { const h = s.h * f.facing(s); f.set(s); show(s.on, s.vh < -1e-4 || s.h === 0 ? ease((s.h - 0.35) / 0.4) * (s.on > 1 ? 1 : 0) : ease((s.on - 0.86) / 0.3)); fly(cam, scr, h, { u: 0.5, v: 0.47, show: 1.12, tall: 1.2, wide: 1.5, sx: s.sx, sy: s.sy, lift: -0.06 }); } };
+    pose(s, cam) { const h = s.h * f.facing(s); f.set(s); show(s.on, s.vh < -1e-4 || s.h === 0 ? ease((s.h - 0.35) / 0.4) * (s.on > 1 ? 1 : 0) : ease((s.on - 0.86) / 0.3)); fly(cam, scr, h, { u: 0.5, v: s.kind === "card" ? 0.5 : 0.47, show: { card: 1.42, tall: 1.3 }[s.kind] || 1.24, tall: 1.2, wide: 1.5, sx: s.sx, sy: s.sy, lift: -0.06 }); } };
 }
