@@ -1,8 +1,8 @@
 // Dev only: drives a hidden Chrome with a real mouse or finger and reports speed, behaviour and pictures. node measure.mjs <site> <what>
 import { spawn } from "node:child_process"; import { mkdtempSync, rmSync } from "node:fs"; import { tmpdir } from "node:os";
-const [, , site, what = "desktop"] = process.argv, dir = mkdtempSync(tmpdir() + "/lab3d-"), port = 9300 + Math.floor(Math.random() * 500), w = (ms) => new Promise((r) => setTimeout(r, ms));
+const [, , site, what = "desktop", home = site] = process.argv, dir = mkdtempSync(tmpdir() + "/lab3d-"), port = 9300 + Math.floor(Math.random() * 500), w = (ms) => new Promise((r) => setTimeout(r, ms));
 const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, "--no-first-run", "--enable-gpu", "--use-angle=metal", "--window-size=1440,900", "--force-device-scale-factor=2", "about:blank"], { stdio: "ignore" });
-const kill = setTimeout(() => { chrome.kill(); process.exit(1); }, 110000), post = (n, b) => fetch(`${site}/result/${n}`, { method: "POST", body: b }).catch(() => {}), out = { what };
+const kill = setTimeout(() => { chrome.kill(); process.exit(1); }, 110000), post = (n, b) => fetch(`${home}/result/${n}`, { method: "POST", body: b }).catch(() => {}), out = { what };
 try {
   let t; for (let i = 0; i < 60 && !t; i++) { await w(250); t = await fetch(`http://127.0.0.1:${port}/json/list`).then((r) => r.json()).then((l) => l.find((x) => x.type === "page")).catch(() => null); }
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r)); let id = 0; const wait = new Map(); out.errors = [];
