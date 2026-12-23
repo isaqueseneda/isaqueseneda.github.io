@@ -22,7 +22,9 @@ export async function build({ env, base }) {
       const h = s.h, open = lerp(REST, OPEN, h); phone.userData.hinge.rotation.x = -open;
       pose.quaternion.slerpQuaternions(rest, wide, h); centre.position.set(0, lerp(-3.5, -46, h), lerp(-2, 10, h));
       turn.quaternion.copy(q.setFromAxisAngle(Y, s.yaw + s.sx * 0.16 * h)); if (s.q) turn.quaternion.premultiply(s.q);
-      cam.wide = lerp(1, Math.max(1, (2 * 116 * U) / (2 * cam.half * DISTANCE) / (s.kind === "card" ? 0.72 : 0.84)), h); cam.centre = h; if (s.kind === "card") { cam.look.y += 0.13 * h; cam.pos.y += 0.13 * h; } // on a card, stay clear of the title // the open phone is almost twice as tall: step back until it fits
+      cam.centre = h; const whole = (2 * 116 * U) / (2 * cam.half * DISTANCE); // the open phone against the height of the picture
+      if (s.free) cam.wide = lerp(1, Math.max(1, whole / 0.84), h); // 3D mode: step back until all of it fits
+      else { const card = s.kind === "card"; cam.wide = lerp(1, whole * (card ? 0.87 : 0.8), h); const y = (card ? 49 : 42) * U * h, x = -0.1 * h; cam.look.x += x; cam.pos.x += x; cam.look.y += y; cam.pos.y += y; } // close on the screen: the top stays in view, the number keys run out at the bottom
     },
   };
 }

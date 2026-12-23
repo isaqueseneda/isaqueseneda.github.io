@@ -34,7 +34,7 @@ async function phone({ renderer, env, base }, { file, bar, still, focus }) {
 
   const f = frame(scene, ph.group), lean = f.tilt;
   return {
-    scene, elevation: 6 * deg, distance: DISTANCE, exposure: look.exposure, alive: false, loop: 0, still,
+    scene, elevation: 6 * deg, distance: DISTANCE, exposure: look.exposure, alive: false, loop: 0, face: true, still,
     pose(s, cam) {
       const h = s.h * f.facing(s); f.set(s); lean.rotation.set(-0.5 * h + s.sy * 0.05 * h, (0.08 + s.sx * 0.1) * h, -0.24 * h);
       cam.pos.lerp(new THREE.Vector3(0.02 + s.sx * 0.08, -0.42, 1.28), h); cam.look.lerp(new THREE.Vector3(focus[0] + s.sx * 0.06, focus[1] + s.sy * 0.05, 0), h); cam.wide = lerp(1, Math.min(2.6, 0.6 / cam.half), h); cam.centre = h;

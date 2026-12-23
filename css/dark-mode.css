@@ -361,21 +361,18 @@ html.dark-mode .sf3d-ink {
 
 /* On these cards the camera flies into a bright screen: the white title inverts against whatever is behind it, so it stays readable.
    (Inverting needs a solid card colour underneath.) */
-html.dark-mode .thumb[data-lab="macbook"],
 html.dark-mode .thumb[data-lab="feedpeek"],
 html.dark-mode .thumb[data-lab="mysig"],
 html.dark-mode .thumb[data-lab="guapore"] {
   background-color: #111;
 }
 
-html.dark-mode .thumb[data-lab="macbook"]:hover,
 html.dark-mode .thumb[data-lab="feedpeek"]:hover,
 html.dark-mode .thumb[data-lab="mysig"]:hover,
 html.dark-mode .thumb[data-lab="guapore"]:hover {
   background-color: #333;
 }
 
-html.dark-mode .thumb[data-lab="macbook"] .title,
 html.dark-mode .thumb[data-lab="feedpeek"] .title,
 html.dark-mode .thumb[data-lab="mysig"] .title,
 html.dark-mode .thumb[data-lab="guapore"] .title {
@@ -384,24 +381,11 @@ html.dark-mode .thumb[data-lab="guapore"] .title {
 }
 
 /* 3D mode on project pages */
-html.dark-mode .lab-ask {
-  color: #eee;
-  background: #1a1a1a;
-  border-color: #444;
-}
-
-html.dark-mode .lab-open,
-html.dark-mode .lab-ask button {
+html.dark-mode .lab-open {
   color: #eee;
   background: #2c2c2c;
 }
 
-html.dark-mode .lab-open:hover,
-html.dark-mode .lab-ask button:hover {
+html.dark-mode .lab-open:hover {
   background: #444;
-}
-
-html.dark-mode .lab-ask .lab-row button:first-child {
-  color: #111;
-  background: #eee;
 }

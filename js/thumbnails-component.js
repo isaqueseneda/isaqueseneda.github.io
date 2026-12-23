@@ -310,44 +310,15 @@ function renderTheSection() {
           </div>
         </div>
       </div>
-      <div class="contactbye about"><div class="model-credits">3D models: <a href="https://sketchfab.com/3d-models/macbook-pro-m3-16-inch-2024-8e34fc2b303144f78490007d91ff57c4">MacBook Pro 16&quot; M3</a> by <a href="https://sketchfab.com/jackbaeten">jackbaeten</a> and <a href="https://sketchfab.com/3d-models/apple-pencil-ipad-pro-405089fc7b7d4509a6e1d35b185db384">iPad Pro</a> by <a href="https://sketchfab.com/eltayerkebulan">eltayerkebulan</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; screens replaced, pencil removed, colours and finishes changed.</div></div>
     </div>
     <div id="hover-box"></div>
   `;
-}
-
-// ShieldFont's two panels are drawn by the browser itself (see .sf3d in the CSS). On its project page, dragging turns them around a shared upright axis.
-function setupPanels(root) {
-  root.querySelectorAll(".cover.has-3d").forEach((el) => {
-    const panels = el.querySelector(".sf3d"); if (!panels || el.dataset.panelsReady) return; el.dataset.panelsReady = "1";
-    const free = el.classList.contains("cover"); let id = null, x = 0, far = 0, yaw = 0, speed = 0, t = 0, raf = 0, last = 0, home = false;
-    const draw = () => {
-      const a = ((yaw - 28) * Math.PI) / 180, a0 = (-28 * Math.PI) / 180, at = (px, pz) => [px * Math.cos(a - a0) + pz * Math.sin(a - a0) - px, pz * Math.cos(a - a0) - px * Math.sin(a - a0) - pz], b = at(8.5, -16), f = at(-8.5, 16);
-      const s = panels.style; s.setProperty("--yaw", yaw + "deg"); s.setProperty("--bx", b[0] + "cqw"); s.setProperty("--bz", b[1] + "cqw"); s.setProperty("--fx", f[0] + "cqw"); s.setProperty("--fz", f[1] + "cqw");
-      panels.classList.toggle("sf3d-turned", Math.cos(a) < 0); // seen from behind: the dark card is in front, and its back is blank
-    };
-    const tick = (now) => {
-      raf = 0; const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
-      if (home) { yaw = ((((yaw + 180) % 360) + 360) % 360) - 180; yaw *= Math.exp(-5.5 * dt); if (Math.abs(yaw) < 0.15) { yaw = 0; home = false; } } else { yaw += speed * dt; speed *= Math.exp(-2.4 * dt); }
-      draw(); if (home || Math.abs(speed) > 2) raf = requestAnimationFrame(tick);
-    };
-    const go = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }, leave = () => { if (!free) { home = true; speed = 0; go(); } };
-    el.addEventListener("dragstart", (e) => e.preventDefault());
-    el.addEventListener("pointerdown", (e) => { if (e.button || id !== null) return; id = e.pointerId; x = e.clientX; t = e.timeStamp; far = speed = 0; home = false; });
-    el.addEventListener("pointermove", (e) => {
-      if (e.pointerId !== id) return; const dx = e.clientX - x, dt = Math.max(8, e.timeStamp - t) / 1000, was = far; far += Math.abs(dx); if (far < 6) return; if (was < 6) { try { el.setPointerCapture(id); } catch {} }
-      x = e.clientX; t = e.timeStamp; const k = 320 / Math.max(240, Math.min(el.clientWidth, 700)); yaw += dx * k; speed += ((dx * k) / dt - speed) * 0.4; draw();
-    });
-    const up = (e) => { if (e.pointerId !== id) return; id = null; if (e.timeStamp - t > 90) speed = 0; if (far >= 6) { const stop = (c) => { c.preventDefault(); c.stopPropagation(); }; el.addEventListener("click", stop, { capture: true, once: true }); setTimeout(() => el.removeEventListener("click", stop, true), 60); } el.matches(":hover") && e.pointerType === "mouse" ? go() : leave(); };
-    el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); el.addEventListener("pointerleave", () => id === null && leave());
-  });
 }
 
 // Auto-render when imported
 document.addEventListener("DOMContentLoaded", () => {
   const placeholder = document.querySelector(".thumbnails-placeholder");
   if (placeholder) placeholder.innerHTML = renderTheSection();
-  setupPanels(document);
-  // plays the pre-rendered clips on hover; the 3D engine itself loads only when a visitor asks for it on a project page
+  // plays the pre-rendered clips on hover; the 3D engine itself loads only on a click or drag on a project page
   if (document.querySelector("[data-lab]")) import("./lab3d/clips.js").catch((e) => console.warn("3D", e));
 });

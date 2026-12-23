@@ -2,12 +2,12 @@
 // seen through the side window, and Heineken bottles on the shelf. Hover: the door swings open and one bottle floats out to you.
 import * as THREE from "three";
 import { BEAT, DISTANCE, deg, frame, frost, lathe, lerp, loadImage, paint, part, puff, random } from "../kit.js";
-import { bottle } from "./bottle.js";
+import { bottle, bottleStudio, shotFrom } from "./bottle.js";
 const W = 10, H = 13.6, D = 10.4, LIFT = 2;
 const rr = (s, x, y, w, h, r) => { s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; };
 const star = (x, cx, cy, r) => { x.beginPath(); for (let i = 0; i < 10; i++) { const q = i % 2 ? r * 0.4 : r, a = (i * Math.PI) / 5; x[i ? "lineTo" : "moveTo"](cx + q * Math.sin(a), cy - q * Math.cos(a)); } x.closePath(); };
 
-export async function build({ env, base }) {
+export async function build({ env, base, renderer }) {
   const scene = new THREE.Scene(), envMap = (scene.environment = env.studio({ key: 7, rim: 9, fill: 2.4, top: 4 })), g = new THREE.Group(), word = await loadImage(base + "images/3d/lab/heineken-word.webp"); await document.fonts.load('700 40px "JetBrains Mono"').catch(() => {});
   scene.add(new THREE.HemisphereLight("#f2f4ff", "#141414", 0.25)); const key = new THREE.DirectionalLight("#fff4ea", 1.2), rim = new THREE.DirectionalLight("#b9f5c4", 1.6); key.position.set(-4, 5, 5); rim.position.set(5, 3, -4); scene.add(key, rim);
   const phys = (o) => new THREE.MeshPhysicalMaterial({ envMap, ...o }), black = phys({ color: "#0c100e", roughness: 0.42, metalness: 0.35, envMapIntensity: 0.7, normalMap: frost(2) }); black.normalScale.set(0.12, 0.12);
@@ -63,17 +63,23 @@ export async function build({ env, base }) {
   }); add(door, new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: face, transparent: true, depthWrite: false, toneMapped: false }), ox - 0.1, H / 2, T + 0.012);
   box(door, 0.35, H - 0.8, 0.3, gasket, 0.3, H / 2, -0.05); box(door, 0.35, H - 0.8, 0.3, gasket, W - 0.5, H / 2, -0.05);
 
-  // bottles, lit by their own set of tall strip lights so the glass gets long clean reflections
-  const make = await bottle({ envMap: env.studio({ key: 5, rim: 16, fill: 1.2, top: 3, front: 1.5, room: 0.35 }), word }), rnd = random(3), tall = 6.3, put = (x, z) => { const b = make(); b.scale.setScalar(tall); b.position.set(x, shelfY, z); b.rotation.y = 0.5 + (rnd() - 0.5) * 0.4; g.add(b); return b; };
+  // bottles
+  const make = await bottle({ envMap: env.studio({ key: 5, rim: 16, fill: 1.2, top: 3, front: 1.5, room: 0.35 }), word, studio: bottleStudio(renderer) }), all = [], rnd = random(3), tall = 6.3, put = (x, z) => { const b = make(); b.scale.setScalar(tall); b.position.set(x, shelfY, z); b.rotation.y = 0.5 + (rnd() - 0.5) * 0.4; g.add(b); all.push(b); return b; };
   const hero = put(0.05, zf - 1.05); put(-2.3, zf - 1.15); put(2.35, zf - 1.15); put(-1.15, zf - 2.75); put(1.2, zf - 2.75); const from = hero.position.clone(), r0 = hero.rotation.y, keep = hero; g.remove(hero); const f = frame(scene, g, { frontYaw: -32 }); g.add(keep);
+  { // each bottle on the shelf gets a picture of the lit room around it, taken from where it stands; that is what its glass bends
+    f.pivot.quaternion.identity(); f.holder.updateMatrixWorld(true); all.forEach((b) => (b.visible = false)); door.visible = false; const front = add(g, new THREE.PlaneGeometry(14, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 0.55, 0.6), side: THREE.DoubleSide, toneMapped: false }), -7, 11, zf + 9); front.rotation.y = 0.6; const p = new THREE.Vector3(); all.forEach((b) => { p.copy(b.position); p.y += tall * 0.4; g.localToWorld(p); b.glass.room.value = shotFrom(renderer, scene, p); }); all.forEach((b) => (b.visible = true)); door.visible = true; g.remove(front);
+  }
+  const spot = new THREE.Vector3(), V = new THREE.Vector3();
   // the way out: from the shelf, through the door, up to the camera
   const mist = Array.from({ length: 10 }, () => { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff(), color: "#e6dcff", transparent: true, opacity: 0, depthWrite: false })); p.userData = { o: rnd(), x: (rnd() - 0.5) * 7, s: 0.8 + rnd() }; g.add(p); return p; });
   return { scene, elevation: 8 * deg, distance: DISTANCE, paper: true, still: { size: 1.2228, x: 0.017, y: -0.047 },
     pose(s, cam) {
-      const h = s.h, t = s.time, open = part(h, 0, 0.62), out = part(h, 0.4, 1) * (1 - 0.72 * (s.g = lerp(s.g || 0, s.held ? 1 : 0, 0.07))), up = part(h, 0.34, 0.75); f.set(s, 0.1 * s.sx * h); door.rotation.y = -1.92 * open;
-      hero.position.set(from.x + lerp(0, 1.6, out), from.y + 1.5 * up + 0.16 * Math.sin(t * BEAT) * out, from.z + 13.5 * out); hero.rotation.set(0.12 * out, r0 + (Math.PI * 2 + 0.66 - r0 + 0.25 * s.sx + 0.12 * Math.sin(t * BEAT + 1)) * out, -0.16 * out); hero.scale.setScalar(tall * lerp(1, 1.3, out));
+      const h = s.h, t = s.time, open = part(h, 0, 0.62), out = part(h, 0.4, 1), up = part(h, 0.34, 0.75); f.set(s, (s.free ? 0 : 0.3 + 0.03 * Math.sin(t * BEAT)) * h + 0.1 * s.sx * h); door.rotation.y = -1.92 * open;
+      hero.position.set(from.x + 0.35 * out, from.y + 0.75 * up + 0.12 * Math.sin(t * BEAT) * out, from.z + 3.6 * out); hero.rotation.set(0.12 * out, r0 + (Math.PI * 2 + 0.66 - r0 + 0.25 * s.sx + 0.12 * Math.sin(t * BEAT + 1)) * out, -0.1 * out); hero.scale.setScalar(tall * lerp(1, 1.04, out));
+      hero.glass.away.value = 0.75 * out; f.holder.updateMatrixWorld(true); all.forEach((b) => b.sync(f.pivot));
       fans.forEach((b) => (b.rotation.x = t * BEAT * (12 / 7) * 2)); wheels.forEach((b, i) => (b.rotation.z = -t * BEAT * (i ? 16 / 9 : 12 / 9))); lamps.forEach(([l, i]) => (l.intensity = i * (1 + 0.25 * open)));
       mist.forEach((p) => { const u = p.userData, a = (t * 0.25 + u.o) % 1; p.position.set(u.x, shelfY + 0.9 - 2.6 * a * a, zf + 0.4 + 4 * a); p.scale.setScalar((2.4 + 4 * a) * u.s); p.material.opacity = 0.16 * open * Math.sin(Math.PI * a); });
-      cam.wide = lerp(1, 1.16, h); cam.look.x -= 0.1 * h; cam.pos.x -= 0.1 * h;
+      if (s.free) { cam.wide = lerp(1, 1.16 * Math.max(1, 0.65 / cam.aspect), h); cam.look.x -= 0.1 * h; cam.pos.x -= 0.1 * h; return; }
+      spot.set(-0.1, shelfY + 3.9, zf); g.localToWorld(spot); cam.wide = lerp(1, (0.39 * cam.share) / 0.58, h); V.copy(spot).sub(cam.look).multiplyScalar(h); cam.look.add(V); cam.pos.add(V); cam.centre = h; // hover: right into the fridge
     } };
 }

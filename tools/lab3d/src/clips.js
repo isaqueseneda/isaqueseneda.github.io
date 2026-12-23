@@ -1,10 +1,10 @@
 // The moving objects on the site. This small file is all that loads with a page: every [data-lab] element shows a still picture, and
 // on hover plays a short clip rendered beforehand from the 3D object (tools/lab3d/render.mjs). No 3D engine runs for that.
-// On a project page, a click offers 3D mode; only a yes loads the engine (lab.js).
+// On a project page, a click or a sideways drag loads the engine (lab.js) and hands the object over.
 //
 //   a clip = opening (START), a loop that repeats while pointed at, closing (OUT); all in one file with a transparent background
 //   touch  = the card in the middle of the screen plays by itself
-import CLIPS from "./clips.json";
+import CLIPS from "./clips.json"; import { drag } from "./drag.js"; import { panels } from "./panels.js";
 const START = 1.8, media = (q) => window.matchMedia(q), calm = media("(prefers-reduced-motion: reduce)"), mouse = media("(hover: hover) and (pointer: fine)");
 const saver = () => !!(navigator.connection && navigator.connection.saveData), base = new URL("../../", import.meta.url).href;
 const safari = /apple/i.test(navigator.vendor || ""), ext = safari ? "mov" : "webm"; // Safari and all iPhone browsers want HEVC for transparent video, the others VP9
@@ -68,21 +68,18 @@ class Clip {
   drop() { cancelAnimationFrame(this.raf); for (const v of [this.a, this.b]) if (v) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } this.ghost?.remove(); this.a = this.b = null; this.phase = "still"; this.el.classList.remove("lab-live", "lab-on"); }
 }
 
-/* 3D mode on a project page: ask, load behind a progress bar, then the object is yours to turn. */
+/* 3D mode on a project page: a click or a sideways drag loads it. The click also does what the object does (open, pour, spin). */
 function offer(x) {
-  const el = x.el, node = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; if (tag === "button") n.type = "button"; return n; }, open = node("button", "lab-open", "Turn it in 3D"); let busy = false, lab = null; const lib = new URL("lab.js", import.meta.url).href; el.append(open);
-  const ask = () => {
-    if (busy || lab) return; const d = node("dialog", "lab-ask"), t = node("p", "", "Would you like to activate 3D mode?"), s = node("small", "", "It takes a few seconds to load. Then drag to turn it 360°."), row = node("div", "lab-row"), yes = node("button", "", "OK"), no = node("button", "", "Not now"); t.id = "lab-ask-title"; d.setAttribute("aria-labelledby", t.id); row.append(yes, no); d.append(t, s, row); document.body.append(d);
-    d.addEventListener("close", () => d.remove()); d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); no.onclick = () => d.close(); yes.onclick = () => { d.close(); start(); }; d.showModal(); import(lib).catch(() => {}); // start fetching while they read
-  };
+  const el = x.el, node = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; if (tag === "button") n.type = "button"; return n; }, open = node("button", "lab-open", "Turn it in 3D"), lib = new URL("lab.js", import.meta.url).href; let busy = false, lab = null, act = false, turned = 0, held = false; el.append(open);
   const start = async () => {
-    busy = true; x.play(false); x.off = true; const load = node("div", "lab-loading"), label = node("span", "", "Loading 3D"), bar = node("i", ""); load.setAttribute("role", "status"); load.append(label, bar); el.append(load); el.classList.add("lab-busy"); open.hidden = true;
-    try { const m = await import(lib); lab = await m.activate(el, (k) => bar.style.setProperty("--k", k)); x.drop(); open.textContent = "Exit 3D"; el.classList.add("lab-3d", "lab-live"); }
+    if (busy || lab) return; busy = true; const load = node("div", "lab-loading"), label = node("span", "", "Loading 3D"), bar = node("i", ""); load.setAttribute("role", "status"); load.append(label, bar); el.append(load); el.classList.add("lab-busy"); open.hidden = true;
+    try { const m = await import(lib); lab = await m.activate(el, (k) => bar.style.setProperty("--k", k)); x.play(false); x.off = true; x.drop(); open.textContent = "Exit 3D"; el.classList.add("lab-3d", "lab-live"); if (act) lab.act(); else { lab.turn(turned); if (held) lab.hold(); } }
     catch (e) { console.warn("3D", e); label.textContent = "3D could not start here"; bar.remove(); await wait(2200); x.off = false; }
-    load.remove(); el.classList.remove("lab-busy"); open.hidden = false; busy = false;
+    load.remove(); el.classList.remove("lab-busy"); open.hidden = false; busy = false; act = false; turned = 0;
   };
-  open.addEventListener("click", (e) => { e.stopPropagation(); if (lab) { lab.close(); lab = null; el.classList.remove("lab-3d"); open.textContent = "Turn it in 3D"; x.off = false; } else ask(); });
-  el.addEventListener("click", ask);
+  drag(el, { start() { held = true; lab ? lab.hold() : start(); }, move(dx, dt) { lab ? lab.move(dx, dt) : (turned += dx); }, end(threw) { held = false; lab?.release(threw); }, tap() { if (lab) lab.act(); else { act = true; start(); } } });
+  el.addEventListener("pointerenter", () => import(lib).catch(() => {}), { once: true }); // fetch the engine while they look
+  open.addEventListener("click", () => { if (lab) { lab.close(); lab = null; el.classList.remove("lab-3d"); open.textContent = "Turn it in 3D"; x.off = false; } else { act = true; start(); } });
 }
 
 let loading = false, settle = 0;
@@ -96,6 +93,7 @@ function centre() { // no hover on touch screens: what is in the middle of the s
   for (const x of all) { if (x.kind === "mini" || x.off) continue; const r = x.el.getBoundingClientRect(), d = Math.max(0, x.kind === "hero" ? Math.abs(r.top + r.height / 2 - mid) * 0.6 : Math.abs(r.top + r.height / 2 - mid)) + Math.abs(r.left + r.width / 2 - innerWidth / 2) * 0.2; if (d < d0) { d0 = d; best = x; } }
   for (const x of all) if (x.kind !== "mini" && x.want !== (x === best)) x.play(x === best);
 }
+document.querySelectorAll(".cover.has-3d").forEach(panels);
 const els = [...document.querySelectorAll("[data-lab]")].filter((e) => CLIPS[e.dataset.lab] && e.querySelector(".lab-still"));
 const near = new IntersectionObserver((es) => { es.forEach((e) => { const x = e.target.lab; x.near = e.isIntersecting; if (!x.near && x.want && !mouse.matches) x.play(false); }); if (ready) queue(); }, { rootMargin: "50% 0px" }); let ready = false;
 els.forEach((el) => { el.lab = new Clip(el); near.observe(el); });

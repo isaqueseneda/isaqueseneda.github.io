@@ -21,7 +21,7 @@ export function createStage(base, best = false) {
 
   function aim(o, x) {
     const v = x.view, s = x.s, m = o.still, side = v.sh * m.size; // side: how many css pixels the object's square frame takes
-    const cam = { pos: new THREE.Vector3(0, Math.sin(o.elevation), Math.cos(o.elevation)).multiplyScalar(o.distance), look: new THREE.Vector3(), wide: 1, centre: 0, side, view: v, aspect: v.fit || v.w / v.h, half: (HALF * v.h) / side };
+    const cam = { pos: new THREE.Vector3(0, Math.sin(o.elevation), Math.cos(o.elevation)).multiplyScalar(o.distance), look: new THREE.Vector3(), wide: 1, centre: 0, side, share: v.sh / v.h, view: v, aspect: v.fit || v.w / v.h, half: (HALF * v.h) / side };
     o.pose(s, cam);
     camera.fov = (2 * Math.atan(cam.half * cam.wide) * 180) / Math.PI; camera.aspect = v.w / v.h; camera.near = Math.max(0.01, cam.pos.distanceTo(cam.look) - 3); camera.far = 40;
     camera.position.copy(cam.pos); camera.up.set(0, 1, 0); camera.lookAt(cam.look); if (cam.roll) camera.rotateZ(cam.roll);

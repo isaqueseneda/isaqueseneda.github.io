@@ -343,24 +343,66 @@ img {
 
 @media (hover: hover) {
   .thumb.shieldfont:hover .sf3d {
-    height: 135%;
-    transform: translate(-73.8%, -26.2%);
+    height: 150%;
+    transform: translate(-75%, -15.5%);
   }
 
   .cv-thumb.has-3d:hover .sf3d {
-    height: 204%;
-    transform: translate(-67.6%, -32.4%);
+    height: 215%;
+    transform: translate(-70%, -22%);
+  }
+
+  .thumb.shieldfont:hover .sf3d-back,
+  .cv-thumb.has-3d:hover .sf3d-back {
+    translate: 0 -2.5cqh;
+  }
+
+  .thumb.shieldfont:hover .sf3d-front,
+  .cv-thumb.has-3d:hover .sf3d-front {
+    translate: 0 4.5cqh;
   }
 }
 
 .thumb.shieldfont:focus-visible .sf3d {
-  height: 135%;
-    transform: translate(-73.8%, -26.2%);
+  height: 150%;
+  transform: translate(-75%, -15.5%);
 }
 
 .cv-thumb.has-3d:focus-visible .sf3d {
-  height: 204%;
-    transform: translate(-67.6%, -32.4%);
+  height: 215%;
+  transform: translate(-70%, -22%);
+}
+
+.thumb.shieldfont:focus-visible .sf3d-back,
+.cv-thumb.has-3d:focus-visible .sf3d-back {
+  translate: 0 -2.5cqh;
+}
+
+.thumb.shieldfont:focus-visible .sf3d-front,
+.cv-thumb.has-3d:focus-visible .sf3d-front {
+  translate: 0 4.5cqh;
+}
+
+/* On its own page the panels turn round one upright axis through the middle of the pair. --k: 0 at rest (the composed picture), 1 once turned. */
+.shieldfontcover .sf3d-back {
+  transform-origin: calc(20% + 10.6% * var(--k, 0)) -60%;
+  transform: perspective(260cqw) rotateY(calc(-28deg + var(--yaw, 0deg))) translateZ(calc(-9cqw * var(--k, 0)));
+}
+
+.shieldfontcover .sf3d-front {
+  transform-origin: calc(35% + 31.7% * var(--k, 0)) -90%;
+  transform: perspective(260cqw) rotateY(calc(-28deg + var(--yaw, 0deg))) translateZ(calc(9cqw * var(--k, 0)));
+}
+
+/* On its own page, a click slides the panels apart. */
+.cover.sf3d-apart .sf3d-back {
+  animation: none;
+  translate: 0 -13cqh;
+}
+
+.cover.sf3d-apart .sf3d-front {
+  animation: none;
+  translate: 0 11cqh;
 }
 
 .shieldfontcover .sf3d-back {
@@ -560,7 +602,8 @@ img {
   user-select: none;
 }
 
-.hero-3d:not(.lab-3d) {
+.hero-3d:not(.lab-3d),
+.cover.has-3d:not(.lab-3d) {
   cursor: url("../images/cursor-link.png") 53 53, pointer;
 }
 
@@ -568,8 +611,7 @@ img {
   outline: none;
 }
 
-.lab-open,
-.lab-ask button {
+.lab-open {
   font: inherit;
   font-size: 12px;
   line-height: 1;
@@ -589,74 +631,29 @@ img {
   z-index: 2;
 }
 
-.lab-open:hover,
-.lab-ask button:hover {
+.lab-open:hover {
   background: #d2d2d2;
 }
 
-.lab-open:focus-visible,
-.lab-ask button:focus-visible {
+.lab-open:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 
-.lab-ask {
-  width: min(360px, calc(100vw - 32px));
-  margin: auto;
-  padding: 24px;
-  font-family: "JetBrains Mono", monospace;
-  color: #000;
-  background: #fff;
-  border: 1px solid #000;
-  cursor: url("../images/cursor.png") 53 53, auto;
-}
-
-.lab-ask::backdrop {
-  background: rgba(0, 0, 0, 0.55);
-}
-
-.lab-ask p {
-  margin: 0 0 10px;
-  font-size: 16px;
-  line-height: 1.35;
-}
-
-.lab-ask small {
-  display: block;
-  font-size: 12px;
-  line-height: 1.5;
-  opacity: 0.7;
-}
-
-.lab-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.lab-ask .lab-row button:first-child {
-  flex: 1;
-  color: #fff;
-  background: #000;
-}
-
-.lab-busy .lab-still,
-.lab-busy .lab-clip {
-  opacity: 0.06 !important;
-  transition: opacity 0.3s;
-}
-
+/* While the 3D loads, the picture stays and a thin bar runs underneath it. */
 .lab-loading {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  bottom: 24px;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
+  gap: 10px;
   font-size: 12px;
   text-transform: uppercase;
+  pointer-events: none;
 }
 
 .lab-loading i {
@@ -1497,12 +1494,19 @@ img {
 }
 
 /* Credit for the CC BY 3D models in the homepage and about thumbnails */
+/* Titles over a clip that fills the card */
+.thumb[data-lab="fridge"].lab-on .title,
+html.dark-mode .thumb[data-lab="ourice"].lab-on .title {
+  color: #fff;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.75);
+}
+
 .model-credits {
-  padding: 8px 12px;
-  font-size: 10px;
-  line-height: 1.4;
-  letter-spacing: 0.02em;
-  opacity: 0.6;
+  padding: 6px 12px;
+  font-size: 8px;
+  line-height: 1.2;
+  text-align: right;
+  opacity: 0.45;
 }
 
 .model-credits a {

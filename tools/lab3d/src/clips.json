@@ -2,7 +2,7 @@
  "boringphone": {
   "card": {
    "file": "boringphone-card",
-   "v": "2ba2d1c4",
+   "v": "4561edda",
    "k": 0.6,
    "cy": 0.5,
    "w": 1200,
@@ -11,7 +11,7 @@
   },
   "mini": {
    "file": "boringphone-mini",
-   "v": "f142e575",
+   "v": "0d32ddd5",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -20,7 +20,7 @@
   },
   "hero": {
    "file": "boringphone-hero",
-   "v": "ea9d0691",
+   "v": "6bac613f",
    "k": 0.6,
    "cy": 0.5,
    "w": 1890,
@@ -31,39 +31,39 @@
  "macbook": {
   "card": {
    "file": "macbook-card",
-   "v": "0692795b",
+   "v": "9ee9ab06",
    "k": 0.5,
    "cy": 0.5,
    "w": 1760,
    "h": 800,
-   "loop": 0
+   "loop": 4
   },
   "tall": {
    "file": "macbook-tall",
-   "v": "1ffcf38c",
+   "v": "3072fb9e",
    "k": 0.5,
    "cy": 0.5,
    "w": 720,
    "h": 800,
-   "loop": 0
+   "loop": 4
   },
   "mini": {
    "file": "macbook-mini",
-   "v": "c98128f8",
+   "v": "9708bf6e",
    "k": 0.875,
    "cy": 0.5,
    "w": 392,
    "h": 192,
-   "loop": 0
+   "loop": 4
   },
   "hero": {
    "file": "macbook-hero",
-   "v": "835de45c",
+   "v": "0de16a20",
    "k": 0.657,
    "cy": 0.5,
    "w": 1890,
    "h": 1080,
-   "loop": 0
+   "loop": 4
   }
  },
  "mysig": {
@@ -98,7 +98,7 @@
  "barxp": {
   "card": {
    "file": "barxp-card",
-   "v": "86257a0d",
+   "v": "b4c375cc",
    "k": 0.54,
    "cy": 0.5,
    "w": 1200,
@@ -107,7 +107,7 @@
   },
   "mini": {
    "file": "barxp-mini",
-   "v": "2b03399e",
+   "v": "835493dd",
    "k": 0.9167,
    "cy": 0.5,
    "w": 392,
@@ -116,7 +116,7 @@
   },
   "hero": {
    "file": "barxp-hero",
-   "v": "df89e960",
+   "v": "1540f9c3",
    "k": 0.715,
    "cy": 0.5,
    "w": 1890,
@@ -127,7 +127,7 @@
  "ourice": {
   "card": {
    "file": "ourice-card",
-   "v": "d4400405",
+   "v": "f3aab77e",
    "k": 0.6,
    "cy": 0.5,
    "w": 1200,
@@ -136,7 +136,7 @@
   },
   "mini": {
    "file": "ourice-mini",
-   "v": "1480f902",
+   "v": "4f343e48",
    "k": 0.9167,
    "cy": 0.5,
    "w": 392,
@@ -145,7 +145,7 @@
   },
   "hero": {
    "file": "ourice-hero",
-   "v": "eb3ae3ed",
+   "v": "747a9d4d",
    "k": 0.734,
    "cy": 0.5,
    "w": 1890,
@@ -156,7 +156,7 @@
  "fridge": {
   "card": {
    "file": "fridge-card",
-   "v": "fbfcb582",
+   "v": "8469b21b",
    "k": 0.58,
    "cy": 0.5,
    "w": 1200,
@@ -165,7 +165,7 @@
   },
   "mini": {
    "file": "fridge-mini",
-   "v": "4a4c2c6c",
+   "v": "c361e89a",
    "k": 0.9583,
    "cy": 0.5,
    "w": 392,
@@ -174,7 +174,7 @@
   },
   "hero": {
    "file": "fridge-hero",
-   "v": "93172707",
+   "v": "34f5c39d",
    "k": 0.715,
    "cy": 0.5,
    "w": 1890,
@@ -185,7 +185,7 @@
  "feedpeek": {
   "card": {
    "file": "feedpeek-card",
-   "v": "a9281c10",
+   "v": "458362f9",
    "k": 0.62,
    "cy": 0.5,
    "w": 1760,
@@ -194,7 +194,7 @@
   },
   "mini": {
    "file": "feedpeek-mini",
-   "v": "5a01314a",
+   "v": "df644cac",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -203,7 +203,7 @@
   },
   "hero": {
    "file": "feedpeek-hero",
-   "v": "3894a450",
+   "v": "b9b31291",
    "k": 0.773,
    "cy": 0.5,
    "w": 2538,
@@ -214,36 +214,36 @@
  "winepopper": {
   "card": {
    "file": "winepopper-card",
-   "v": "502b528a",
+   "v": "3cd6d595",
    "k": 0.54,
    "cy": 0.5,
    "w": 1200,
    "h": 800,
-   "loop": 2.8
+   "loop": 1.4
   },
   "mini": {
    "file": "winepopper-mini",
-   "v": "763325a6",
+   "v": "75608314",
    "k": 0.9583,
    "cy": 0.5,
    "w": 392,
    "h": 192,
-   "loop": 2.8
+   "loop": 1.4
   },
   "hero": {
    "file": "winepopper-hero",
-   "v": "402bbaab",
+   "v": "45231928",
    "k": 0.813,
    "cy": 0.5,
    "w": 1890,
    "h": 1080,
-   "loop": 2.8
+   "loop": 1.4
   }
  },
  "fitting": {
   "card": {
    "file": "fitting-card",
-   "v": "6603d000",
+   "v": "66136298",
    "k": 0.66,
    "cy": 0.5,
    "w": 1200,
@@ -253,7 +253,7 @@
   },
   "mini": {
    "file": "fitting-mini",
-   "v": "21afdc71",
+   "v": "063c0933",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -263,7 +263,7 @@
   },
   "hero": {
    "file": "fitting-hero",
-   "v": "4b2f5a35",
+   "v": "e1702661",
    "k": 0.797,
    "cy": 0.5,
    "w": 1890,
@@ -286,7 +286,7 @@
  "guapore": {
   "card": {
    "file": "guapore-card",
-   "v": "d53aeae1",
+   "v": "76ee618c",
    "k": 0.58,
    "cy": 0.5,
    "w": 1200,
@@ -295,7 +295,7 @@
   },
   "mini": {
    "file": "guapore-mini",
-   "v": "74954d0b",
+   "v": "4e8b6195",
    "k": 1,
    "cy": 0.5,
    "w": 392,
