@@ -17,22 +17,10 @@ function getCurrentPage() {
   return filename;
 }
 
-// 3D turns: 60 frames of a real 3D render, in a 10 x 6 sheet, played at 20 frames a second on hover (one turn in 3 s).
-// Used by the homepage grid (project.spin) and by the about page (data-spin on its small thumbs).
-const SPINS = {
-  vibe: { src: "images/3d/vibe-os-spin.webp", cols: 10, rows: 6, fps: 20 },
-  mysig: { src: "images/3d/iphone-mysig-spin.webp", cols: 10, rows: 6, fps: 20 },
-  myhangs: { src: "images/3d/iphone-myhangs-spin.webp", cols: 10, rows: 6, fps: 20 },
-  megatable: { src: "images/3d/macbook-megatable-spin.webp", cols: 10, rows: 6, fps: 20 },
-  feedpeek: { src: "images/3d/ipad-feedpeek-spin.webp", cols: 10, rows: 6, fps: 20 },
-  // modelled by hand from the project pictures
-  ourice: { src: "images/3d/ourice-spin.webp", cols: 10, rows: 6, fps: 20 },
-  barxp: { src: "images/3d/barxp-spin.webp", cols: 10, rows: 6, fps: 20 },
-  winepopper: { src: "images/3d/winepopper-spin.webp", cols: 10, rows: 6, fps: 20 },
-  // made from the project picture with image-to-3D (fal Seed3D)
-  fridge: { src: "images/3d/heineken-fridge-spin.webp", cols: 10, rows: 6, fps: 20 },
-  fitting: { src: "images/3d/erasmus-fitting-spin.webp", cols: 10, rows: 6, fps: 20 },
-  guapore: { src: "images/3d/guapore-spin.webp", cols: 10, rows: 6, fps: 20 },
+// The 3D objects (js/lab3d, source in tools/lab3d). lab: the object's name; the still picture holds its place until the 3D is ready.
+const STILLS = {
+  boringphone: "boringphone", macbook: "macbook-megatable", mysig: "iphone-mysig", ourice: "ourice", barxp: "barxp",
+  fridge: "heineken-fridge", feedpeek: "ipad-feedpeek", winepopper: "winepopper", fitting: "erasmus-fitting", vibe: "vibe-os", guapore: "guapore",
 };
 
 // Data object for projects with CSS classes
@@ -61,6 +49,7 @@ const projects = [
     // subtitle: "THE FRESHEST UPGRADE COMES STRAIGHT FROM 2005",
     subtitle: "WE MADE SMARTPHONES OBSOLETE WITH 2005 TECH",
     tags: ["🏆", "📐 STRAT", "✏️ CREAT"],
+    lab: "boringphone",
   },
   {
     href: "megatable.html",
@@ -69,8 +58,8 @@ const projects = [
     // subtitle: "A MODULAR EDUCATION PLATFORM FOR PROCRASTINATORS",
     subtitle: "WE BUILT A SCHOOL FOR PEOPLE WHO HATE STATS",
     tags: ["📐 STRAT", "📟 #####"],
-    // The MEGA TABLE home page on a MacBook Pro model (CC BY, credited in the footer), turning on hover
-    spin: "megatable",
+    // The MEGA TABLE home page on a MacBook Pro model (CC BY, credited in the footer)
+    lab: "macbook",
   },
   {
     href: "mysig.html",
@@ -79,8 +68,8 @@ const projects = [
     // subtitle: "A SMART DASHBOARD FOR A CAMP WITH LESS CLICKS",
     subtitle: "WE MADE AN APP THAT WANTS YOU GONE CAMPING",
     tags: ["📐 STRAT", "📟 #####"],
-    // The MY-SIG app on the iPhone from the My Hangs film, turning on hover
-    spin: "mysig",
+    // The MY-SIG app on the iPhone from the My Hangs film
+    lab: "mysig",
   },
 
   {
@@ -89,7 +78,7 @@ const projects = [
     title: "ROGERS",
     subtitle: "WE SMUGGLED CANADA'S ICE INTO THE NHL FINALS",
     tags: ["🏆", "📐 STRAT", "✏️ CREAT"],
-    spin: "ourice",
+    lab: "ourice",
   },
 
   {
@@ -99,7 +88,7 @@ const projects = [
     // subtitle: "MAKE BARTENDING A SEXY CAREER CHOICE",
     subtitle: "WE REBRANDED BARTENDING AS A SEXY CAREER CHOICE",
     tags: ["🏆", "📐 STRAT", "✏️ CREAT"],
-    spin: "barxp",
+    lab: "barxp",
   },
 
   // below is temporary
@@ -111,7 +100,7 @@ const projects = [
     // subtitle: "COOL DOWN YOUR CPU WITH SOCIALIZATION",
     subtitle: "WE OPTIMIZED PCs FOR SOCIALIZATION",
     tags: ["🏆", "📐 STRAT"],
-    spin: "fridge",
+    lab: "fridge",
   },
   // below is temporary
   {
@@ -122,7 +111,7 @@ const projects = [
     subtitle: "WE TURNED PERSONAL DATA INTO ACTIVISM CURRENCY",
     tags: ["🏆", "📐 STRAT", "✏️ CREAT", "📟 #####"],
     // Feed Peek on an iPad Pro model (CC BY, credited in the footer): front, then its back, on hover
-    spin: "feedpeek",
+    lab: "feedpeek",
   },
   // {
   //   href: "mysig.html",
@@ -138,7 +127,7 @@ const projects = [
     // subtitle: "WE MADE WINE OPENING FUN AND PISSED OFF TRADITION",
     subtitle: "WE MADE OPENING WINE LESS SACRED",
     tags: ["📐 STRAT", "📟 #####"],
-    spin: "winepopper",
+    lab: "winepopper",
   },
   // {
   //   href: "megatable.html",
@@ -154,7 +143,7 @@ const projects = [
     // subtitle: "WE MADE WINE OPENING FUN AND PISSED OFF TRADITION",
     subtitle: "WE BURIED DON DRAPER AND REPLACED HIM WITH DATA ",
     tags: ["📐 STRAT"],
-    spin: "fitting",
+    lab: "fitting",
   },
   {
     href: "vibe.html",
@@ -162,8 +151,8 @@ const projects = [
     title: "VIBE CODED SANDBOX",
     subtitle: "WE PUT RANDOMNESS TO WORK",
     tags: ["📟 #####"],
-    // 3D turn on hover (see SPINS)
-    spin: "vibe",
+    // the Vibe OS computer
+    lab: "vibe",
   },
   {
     href: "journeys.html#1",
@@ -172,7 +161,7 @@ const projects = [
     // subtitle: "FILMMAKING + MUSIC ENDEAVORS",
     subtitle: "WE TOLD GRAND STORIES WITH BROKE GEAR",
     tags: ["MORE"],
-    spin: "guapore",
+    lab: "guapore",
   },
   // {
   //   href: "the-tinnitus-earbuds.html",
@@ -267,10 +256,10 @@ function generateProjectHTML(project) {
   const sceneClass = project.scene ? " has-3d" : "";
 
   return `
-    <a href="${project.href}" class="thumb ${project.cssClass}${activeClass}${sceneClass}${
-      project.spin ? " has-spin" : ""
-    }"${project.spin ? ` data-spin="${project.spin}"` : ""}>
-      ${project.spin ? '<span class="thumb-spin" aria-hidden="true"></span>' : ""}
+    <a href="${project.href}" class="thumb ${project.cssClass}${activeClass}${sceneClass}${project.lab ? " has-lab" : ""}"${
+      project.lab ? ` data-lab="${project.lab}"` : ""
+    }>
+      ${project.lab ? `<img class="lab-still" src="images/3d/${STILLS[project.lab]}-still.webp" alt="" decoding="async" draggable="false" />` : ""}
       ${project.scene === "shieldfont" ? SHIELDFONT_3D : ""}
       <div class="title">
         <div class="thumbtitletext">
@@ -327,135 +316,30 @@ function renderTheSection() {
   `;
 }
 
-// 3D thumbnails: the card shows a still front view; on hover (or keyboard focus) it loads its frames and turns,
-// and when the pointer leaves it finishes the turn and stops facing front again.
-// Phones, tablets and "reduce motion" keep the still and never download the frames.
-function setupSpinThumbs(root) {
-  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  root.querySelectorAll("[data-spin]").forEach((card) => {
-    const spin = SPINS[card.dataset.spin];
-    const layer = card.querySelector(".thumb-spin");
-    if (!spin || !layer || card.dataset.spinReady) return;
-    card.dataset.spinReady = "1";
-    const { cols, rows, fps } = spin;
-    // the about page's thumbs are about 60 px tall: they use the small copy (tools/make_small_spins.py)
-    const src = card.classList.contains("cv-thumb") ? spin.src.replace("-spin.webp", "-spin-sm.webp") : spin.src;
-    const total = cols * rows;
-    const frameMs = 1000 / fps;
-    let sheet = null; // promise: true when the frames are loaded
-    let frame = 0;
-    let wanted = false;
-    let raf = 0;
-    let last = 0;
-
-    const allowed = () => canHover.matches && !reduceMotion.matches;
-    const load = () => {
-      if (!sheet) {
-        sheet = new Promise((resolve) => {
-          const img = new Image();
-          img.onload = () => {
-            layer.style.backgroundImage = `url("${src}")`;
-            card.classList.add("spin-ready");
-            resolve(true);
-          };
-          img.onerror = () => {
-            sheet = null;
-            resolve(false);
-          };
-          img.src = src;
-        });
-      }
-      return sheet;
-    };
-    const show = (i) => {
-      const x = ((i % cols) / (cols - 1)) * 100;
-      const y = (Math.floor(i / cols) / (rows - 1)) * 100;
-      layer.style.backgroundPosition = `${x}% ${y}%`;
+// ShieldFont's two panels are drawn by the browser itself (see .sf3d in the CSS). Dragging turns them around a shared upright axis.
+function setupPanels(root) {
+  root.querySelectorAll(".has-3d").forEach((el) => {
+    const panels = el.querySelector(".sf3d"); if (!panels || el.dataset.panelsReady) return; el.dataset.panelsReady = "1";
+    const free = el.classList.contains("cover"); let id = null, x = 0, far = 0, yaw = 0, speed = 0, t = 0, raf = 0, last = 0, home = false;
+    const draw = () => {
+      const a = ((yaw - 28) * Math.PI) / 180, a0 = (-28 * Math.PI) / 180, at = (px, pz) => [px * Math.cos(a - a0) + pz * Math.sin(a - a0) - px, pz * Math.cos(a - a0) - px * Math.sin(a - a0) - pz], b = at(8.5, -16), f = at(-8.5, 16);
+      const s = panels.style; s.setProperty("--yaw", yaw + "deg"); s.setProperty("--bx", b[0] + "cqw"); s.setProperty("--bz", b[1] + "cqw"); s.setProperty("--fx", f[0] + "cqw"); s.setProperty("--fz", f[1] + "cqw");
+      panels.classList.toggle("sf3d-turned", Math.cos(a) < 0); // seen from behind: the dark card is in front, and its back is blank
     };
     const tick = (now) => {
-      if (!last) last = now;
-      const steps = Math.floor((now - last) / frameMs);
-      if (steps > 0) {
-        last += steps * frameMs;
-        const toFront = (total - frame) % total;
-        if ((!wanted || !allowed()) && steps >= toFront) {
-          frame = 0;
-          show(0);
-          raf = 0;
-          last = 0;
-          return;
-        }
-        frame = (frame + steps) % total;
-        show(frame);
-      }
-      raf = requestAnimationFrame(tick);
+      raf = 0; const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+      if (home) { yaw = ((((yaw + 180) % 360) + 360) % 360) - 180; yaw *= Math.exp(-5.5 * dt); if (Math.abs(yaw) < 0.15) { yaw = 0; home = false; } } else { yaw += speed * dt; speed *= Math.exp(-2.4 * dt); }
+      draw(); if (home || Math.abs(speed) > 2) raf = requestAnimationFrame(tick);
     };
-    const start = () => {
-      if (!allowed()) return;
-      wanted = true;
-      load().then((ok) => {
-        if (ok && wanted && !raf) {
-          last = 0;
-          raf = requestAnimationFrame(tick);
-        }
-      });
-    };
-    const stop = () => {
-      wanted = false;
-    };
-
-    card.addEventListener("mouseenter", start);
-    card.addEventListener("mouseleave", stop);
-    card.addEventListener("focus", start);
-    card.addEventListener("blur", stop);
-
-    // Frames load on the first hover or focus only (about 0.5 to 0.8 MB a card), so a visitor who never points at
-    // a card downloads none of them. Until they arrive the card keeps its still.
-  });
-}
-
-// Project page heroes ([data-hero-turn]): the still shows at once; the turning version (an animated WebP, about
-// 0.5 to 1 MB) loads only after the page itself has loaded and the hero is on screen, then loops. Reduced motion and
-// Save-Data keep the still and never download it.
-function setupHeroTurns(root) {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const saveData = navigator.connection && navigator.connection.saveData;
-  root.querySelectorAll("[data-hero-turn]").forEach((hero) => {
-    if (saveData || hero.dataset.heroReady) return;
-    hero.dataset.heroReady = "1";
-    let img = null;
-    const start = () => {
-      if (reduce.matches || img) return;
-      img = new Image();
-      img.className = "hero-turn";
-      img.alt = "";
-      img.decoding = "async";
-      img.onload = () => {
-        if (!reduce.matches) hero.classList.add("hero-turning");
-      };
-      img.src = hero.dataset.heroTurn;
-      hero.appendChild(img);
-    };
-    if (reduce.addEventListener) {
-      reduce.addEventListener("change", () => {
-        if (reduce.matches) hero.classList.remove("hero-turning");
-        else if (img && img.complete) hero.classList.add("hero-turning");
-        else start();
-      });
-    }
-    const go = () => {
-      if (!("IntersectionObserver" in window)) return start();
-      const io = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          io.disconnect();
-          start();
-        }
-      });
-      io.observe(hero);
-    };
-    if (document.readyState === "complete") go();
-    else window.addEventListener("load", go, { once: true });
+    const go = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }, leave = () => { if (!free) { home = true; speed = 0; go(); } };
+    el.addEventListener("dragstart", (e) => e.preventDefault());
+    el.addEventListener("pointerdown", (e) => { if (e.button || id !== null) return; id = e.pointerId; x = e.clientX; t = e.timeStamp; far = speed = 0; home = false; });
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== id) return; const dx = e.clientX - x, dt = Math.max(8, e.timeStamp - t) / 1000, was = far; far += Math.abs(dx); if (far < 6) return; if (was < 6) { try { el.setPointerCapture(id); } catch {} }
+      x = e.clientX; t = e.timeStamp; const k = 320 / Math.max(240, Math.min(el.clientWidth, 700)); yaw += dx * k; speed += ((dx * k) / dt - speed) * 0.4; draw();
+    });
+    const up = (e) => { if (e.pointerId !== id) return; id = null; if (e.timeStamp - t > 90) speed = 0; if (far >= 6) { const stop = (c) => { c.preventDefault(); c.stopPropagation(); }; el.addEventListener("click", stop, { capture: true, once: true }); setTimeout(() => el.removeEventListener("click", stop, true), 60); } el.matches(":hover") && e.pointerType === "mouse" ? go() : leave(); };
+    el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); el.addEventListener("pointerleave", () => id === null && leave());
   });
 }
 
@@ -463,6 +347,7 @@ function setupHeroTurns(root) {
 document.addEventListener("DOMContentLoaded", () => {
   const placeholder = document.querySelector(".thumbnails-placeholder");
   if (placeholder) placeholder.innerHTML = renderTheSection();
-  setupSpinThumbs(document);
-  setupHeroTurns(document);
+  setupPanels(document);
+  // the 3D engine: 7 KB now, the rest only when an object is about to be needed
+  if (document.querySelector("[data-lab]")) import("./lab3d/lab.js").catch((e) => console.warn("3D", e));
 });

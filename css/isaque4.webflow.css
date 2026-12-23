@@ -216,12 +216,11 @@ img {
   display: flex;
   color: #000;
   text-decoration: none;
-  /* Our Ice thermos, modelled by hand from the campaign pictures; turns on hover (SPINS.ourice) */
+  /* Our Ice thermos, modelled by hand from the campaign pictures; 3D: js/lab3d */
   background-size: auto 60%;
   background-position: center;
   background-image: url("../images/3d/ourice-still.webp");
   --spin-h: 60%;
-  --spin-ar: 240 / 511;
 }
 
 .thumb.ice:hover {
@@ -279,7 +278,7 @@ img {
   top: 1%;
   width: 72%;
   transform-origin: 20% -60%;
-  transform: perspective(260cqw) rotateY(-28deg);
+  transform: perspective(260cqw) translate3d(var(--bx, 0), 0, var(--bz, 0)) rotateY(calc(-28deg + var(--yaw, 0deg)));
   background: #262626 url("../images/3d/shieldfont-back-face.webp") center / 100% 100% no-repeat;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2cqw 6cqw rgba(0, 0, 0, 0.18);
 }
@@ -289,7 +288,7 @@ img {
   top: 11%;
   width: 78%;
   transform-origin: 35% -90%;
-  transform: perspective(260cqw) rotateY(-28deg);
+  transform: perspective(260cqw) translate3d(var(--fx, 0), 0, var(--fz, 0)) rotateY(calc(-28deg + var(--yaw, 0deg)));
   overflow: hidden;
   background-color: rgba(236, 236, 232, 0.5);
   background-image: linear-gradient(
@@ -318,6 +317,12 @@ img {
   .sf3d-front {
     background-color: rgba(236, 236, 232, 0.88);
   }
+}
+
+/* Turned round by dragging: the dark card is now in front, and shows its blank back */
+.sf3d-turned .sf3d-back {
+  z-index: 1;
+  background-image: none;
 }
 
 /* The split, as on shieldfont.org but subtler: the back panel rises, the glass sheet drops.
@@ -424,12 +429,11 @@ img {
   display: flex;
   color: #000;
   text-decoration: none;
-  /* The wire and brass fitting in 3D (fal Seed3D from this card's picture); turns on hover around its brass foot (SPINS.fitting) */
+  /* The wire and brass fitting in 3D (fal Seed3D from this card's picture); 3D: js/lab3d */
   background-size: auto 66%;
   background-position: center;
   background-image: url("../images/3d/erasmus-fitting-still.webp");
   --spin-h: 66%;
-  --spin-ar: 358 / 495;
 }
 
 .thumb.evolutionary:hover {
@@ -443,7 +447,7 @@ img {
   display: flex;
   color: #000;
   text-decoration: none;
-  /* The 3D Vibe OS computer, front view. js/thumbnails-component.js turns it on hover. */
+  /* The 3D Vibe OS computer, front view. */
   position: relative;
   isolation: isolate;
   background-size: auto 49.5%;
@@ -457,106 +461,114 @@ img {
   background-color: #d2d2d2;
 }
 
-/* Hover turn (js/thumbnails-component.js, SPINS): one frame of a 10 x 6 sheet of 60 frames, drawn exactly where the
-   card's still is. Each card sets --spin-h (height, as for its still's background-size), --spin-ar (frame shape)
-   and --spin-y (vertical centre). */
-.thumb.has-spin,
-.cv-thumb[data-spin] {
+/* 3D objects (js/lab3d): the still picture sits at --spin-h (its height on the card), centred at --spin-y. The 3D object is
+   drawn on .lab-canvas exactly over it, and the still leaves when the first 3D frame is there. */
+.thumb.has-lab,
+.cv-thumb[data-lab] {
   position: relative;
   isolation: isolate;
 }
 
-.thumb.vibeapps {
-  --spin-h: 49.5%;
-  --spin-ar: 438 / 358;
+.thumb.has-lab[data-lab] {
+  background-image: none;
 }
 
-.thumb-spin {
+.thumb.vibeapps {
+  --spin-h: 49.5%;
+}
+
+.thumb.bphone {
+  --spin-h: 60%;
+}
+
+.thumb .lab-still {
   position: absolute;
   z-index: -1;
   left: 50%;
   top: var(--spin-y, 50%);
   height: var(--spin-h, 49.5%);
-  aspect-ratio: var(--spin-ar, 438 / 358);
+  width: auto;
+  max-width: none;
   transform: translate(-50%, -50%);
-  background-repeat: no-repeat;
-  background-size: 1000% 600%;
-  background-position: 0% 0%;
   pointer-events: none;
+}
+
+.lab-canvas {
+  position: absolute;
+  z-index: -1;
+  max-width: none;
+  pointer-events: none; /* the card keeps the pointer, so the site's own cursor picture never changes while turning */
+}
+
+.lab-live .lab-still {
   visibility: hidden;
 }
 
-/* Once the turn is loaded, only the 3D object shows: the card's still goes away. (Three classes, so it beats each
-   card's own background-image rule, wherever that sits in this file.) */
-.thumb.has-spin.spin-ready {
-  background-image: none;
+/* A sideways swipe turns the object; up and down still scrolls the page. */
+[data-lab],
+.has-3d {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 
-.thumb.spin-ready .thumb-spin,
-.cv-thumb.spin-ready .thumb-spin {
-  visibility: visible;
-}
-
-/* About page: the small thumbs turn too. The still is an <img> of the same frame, at the same height. */
-.cv-thumb[data-spin] .spin-still {
+/* About page: the same objects, small. */
+.cv-thumb[data-lab] .lab-still {
   height: var(--cv-h, 60px);
   width: auto;
   max-width: none;
 }
 
-.cv-thumb[data-spin] .thumb-spin {
-  height: var(--cv-h, 60px);
-  top: 50%;
+.cv-thumb[data-lab] .lab-canvas {
+  z-index: 0;
+  border-radius: 4px;
 }
 
-.cv-thumb.spin-ready .spin-still {
-  visibility: hidden;
+.cv-thumb[data-lab] .cv-thumb-arrow {
+  z-index: 1;
 }
 
-.cv-thumb[data-spin="mysig"],
-.cv-thumb[data-spin="myhangs"] {
-  --cv-h: 64px;
-  --spin-ar: 274 / 562;
-}
-
-.cv-thumb[data-spin="megatable"] {
-  --cv-h: 42px;
-  --spin-ar: 548 / 373;
-}
-
-.cv-thumb[data-spin="feedpeek"] {
-  --cv-h: 62px;
-  --spin-ar: 374 / 528;
-}
-
-.cv-thumb[data-spin="ourice"] {
-  --cv-h: 44px;
-  --spin-ar: 240 / 511;
-}
-
-.cv-thumb[data-spin="barxp"] {
-  --cv-h: 44px;
-  --spin-ar: 372 / 495;
-}
-
-.cv-thumb[data-spin="guapore"] {
-  --cv-h: 48px;
-  --spin-ar: 452 / 457;
-}
-
-.cv-thumb[data-spin="fitting"] {
+.cv-thumb[data-lab="boringphone"] {
   --cv-h: 50px;
-  --spin-ar: 358 / 495;
 }
 
-.cv-thumb[data-spin="fridge"] {
-  --cv-h: 46px;
-  --spin-ar: 420 / 489;
+.cv-thumb[data-lab="mysig"],
+.cv-thumb[data-lab="myhangs"] {
+  --cv-h: 64px;
 }
 
-.cv-thumb[data-spin="winepopper"] {
+.cv-thumb[data-lab="macbook"] {
+  --cv-h: 42px;
+}
+
+.cv-thumb[data-lab="feedpeek"] {
+  --cv-h: 62px;
+}
+
+.cv-thumb[data-lab="ourice"] {
+  --cv-h: 44px;
+}
+
+.cv-thumb[data-lab="barxp"] {
+  --cv-h: 44px;
+}
+
+.cv-thumb[data-lab="guapore"] {
+  --cv-h: 48px;
+}
+
+.cv-thumb[data-lab="fitting"] {
+  --cv-h: 50px;
+}
+
+.cv-thumb[data-lab="fridge"] {
   --cv-h: 46px;
-  --spin-ar: 100 / 577;
+}
+
+.cv-thumb[data-lab="winepopper"] {
+  --cv-h: 46px;
 }
 
 .thumb.tide {
@@ -631,13 +643,12 @@ img {
   display: -webkit-flex;
   display: -ms-flexbox;
   display: flex;
-  /* Feed Peek on a 3D iPad Pro, front then back; turns on hover (SPINS.feedpeek) */
+  /* Feed Peek on a 3D iPad Pro, front then back; 3D: js/lab3d */
   background-image: url("../images/3d/ipad-feedpeek-still.webp");
   background-size: auto 62%;
   background-position: 50% 50%;
   background-repeat: no-repeat;
   --spin-h: 62%;
-  --spin-ar: 374 / 528;
   color: #000;
   text-decoration: none;
 }
@@ -685,12 +696,11 @@ img {
   display: -webkit-flex;
   display: -ms-flexbox;
   display: flex;
-  /* Bar Experience badge, the real artwork cut out and given depth; turns on hover (SPINS.barxp) */
+  /* Bar Experience badge, the real artwork cut out and given depth; 3D: js/lab3d */
   background-image: url("../images/3d/barxp-still.webp");
   background-size: auto 54%;
   background-repeat: no-repeat;
   --spin-h: 54%;
-  --spin-ar: 372 / 495;
   color: #000;
   text-decoration: none;
 }
@@ -743,13 +753,12 @@ img {
 }
 
 .thumb.megatable {
-  /* The MEGA TABLE home page on a 3D MacBook Pro; turns on hover (SPINS.megatable) */
+  /* The MEGA TABLE home page on a 3D MacBook Pro; 3D: js/lab3d */
   background-image: url("../images/3d/macbook-megatable-still.webp");
   background-size: auto 50%;
   background-position: 50% 50%;
   background-repeat: no-repeat;
   --spin-h: 50%;
-  --spin-ar: 548 / 373;
   color: #000;
   text-decoration: none;
 }
@@ -837,12 +846,11 @@ img {
 }
 
 .thumb.wp {
-  /* Winepopper, modelled by hand from the product photos; turns on hover (SPINS.winepopper) */
+  /* Winepopper, modelled by hand from the product photos; 3D: js/lab3d */
   background-image: url("../images/3d/winepopper-still.webp");
   background-position: 50% 50%;
   background-size: auto 54%;
   --spin-h: 54%;
-  --spin-ar: 100 / 577;
   background-repeat: no-repeat;
   background-attachment: scroll;
   color: #000;
@@ -867,12 +875,11 @@ img {
 }
 
 .thumb.fridge {
-  /* The gaming fridge in 3D (fal Seed3D from this card's picture); turns on hover (SPINS.fridge) */
+  /* The gaming fridge in 3D (fal Seed3D from this card's picture); 3D: js/lab3d */
   background-image: url("../images/3d/heineken-fridge-still.webp");
   background-position: 50% 50%;
   background-size: auto 58%;
   --spin-h: 58%;
-  --spin-ar: 420 / 489;
   color: #000;
   text-decoration: none;
   filter: saturate(90%);
@@ -902,12 +909,11 @@ img {
 
 .thumb.comboakounb {
   overflow: hidden;
-  /* The Guaporé poster and record in 3D; a full turn on hover, like the others (SPINS.guapore) */
+  /* The Guaporé poster and record in 3D; js/lab3d */
   background-image: url("../images/3d/guapore-still.webp");
   background-position: 50% 50%;
   background-size: auto 58%;
   --spin-h: 58%;
-  --spin-ar: 452 / 457;
   color: #000;
   text-decoration: none;
 }
@@ -918,13 +924,12 @@ img {
 
 .thumb.mysig {
   overflow: hidden;
-  /* The MY-SIG app on the film's 3D iPhone; turns on hover (SPINS.mysig) */
+  /* The MY-SIG app on the film's 3D iPhone; 3D: js/lab3d */
   background-image: url("../images/3d/iphone-mysig-still.webp");
   background-position: 50% 55%;
   background-size: auto 55%;
   background-repeat: no-repeat;
   --spin-h: 55%;
-  --spin-ar: 274 / 562;
   --spin-y: 52.25%;
   color: #000;
   text-decoration: none;
@@ -3223,10 +3228,8 @@ img {
   color: gray;
 }
 
-/* Project page heroes (data-hero-turn, js/thumbnails-component.js): the matching 3D object. Its still shows at once;
-   the turning version (an animated WebP that loops) replaces it once loaded. Reduced motion keeps the still.
-   Each hero sets --hero-h (object height) and, for wide objects, --hero-w. Placed last so it beats each hero's own
-   background-image rule. */
+/* Project page heroes: the same 3D objects, free to turn any way round. Each hero sets --hero-h (picture height) and, for wide
+   objects, --hero-w. Placed last so it beats each hero's own background-image rule. */
 .projectbar100.cover.hero-3d {
   position: relative;
   isolation: isolate;
@@ -3234,8 +3237,7 @@ img {
   background-image: none;
 }
 
-.hero-3d .hero-still,
-.hero-3d .hero-turn {
+.hero-3d .lab-still {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -3248,14 +3250,3 @@ img {
   user-select: none;
 }
 
-.hero-3d .hero-turn {
-  visibility: hidden;
-}
-
-.hero-3d.hero-turning .hero-turn {
-  visibility: visible;
-}
-
-.hero-3d.hero-turning .hero-still {
-  visibility: hidden;
-}
