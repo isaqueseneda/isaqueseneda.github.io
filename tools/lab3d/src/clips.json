@@ -1,0 +1,326 @@
+{
+ "boringphone": {
+  "card": {
+   "file": "boringphone-card",
+   "v": "2ba2d1c4",
+   "k": 0.6,
+   "cy": 0.5,
+   "w": 1200,
+   "h": 800,
+   "loop": 0
+  },
+  "mini": {
+   "file": "boringphone-mini",
+   "v": "f142e575",
+   "k": 1,
+   "cy": 0.5,
+   "w": 392,
+   "h": 200,
+   "loop": 0
+  },
+  "hero": {
+   "file": "boringphone-hero",
+   "v": "ea9d0691",
+   "k": 0.6,
+   "cy": 0.5,
+   "w": 1890,
+   "h": 1080,
+   "loop": 0
+  }
+ },
+ "macbook": {
+  "card": {
+   "file": "macbook-card",
+   "v": "0692795b",
+   "k": 0.5,
+   "cy": 0.5,
+   "w": 1760,
+   "h": 800,
+   "loop": 0
+  },
+  "tall": {
+   "file": "macbook-tall",
+   "v": "1ffcf38c",
+   "k": 0.5,
+   "cy": 0.5,
+   "w": 720,
+   "h": 800,
+   "loop": 0
+  },
+  "mini": {
+   "file": "macbook-mini",
+   "v": "c98128f8",
+   "k": 0.875,
+   "cy": 0.5,
+   "w": 392,
+   "h": 192,
+   "loop": 0
+  },
+  "hero": {
+   "file": "macbook-hero",
+   "v": "835de45c",
+   "k": 0.657,
+   "cy": 0.5,
+   "w": 1890,
+   "h": 1080,
+   "loop": 0
+  }
+ },
+ "mysig": {
+  "card": {
+   "file": "mysig-card",
+   "v": "220c243a",
+   "k": 0.55,
+   "cy": 0.5225,
+   "w": 1200,
+   "h": 800,
+   "loop": 0
+  },
+  "mini": {
+   "file": "mysig-mini",
+   "v": "c4ce51ba",
+   "k": 1,
+   "cy": 0.5,
+   "w": 392,
+   "h": 256,
+   "loop": 0
+  },
+  "hero": {
+   "file": "mysig-hero",
+   "v": "1ac4e5eb",
+   "k": 0.792,
+   "cy": 0.5,
+   "w": 1890,
+   "h": 1080,
+   "loop": 0
+  }
+ },
+ "barxp": {
+  "card": {
+   "file": "barxp-card",
+   "v": "86257a0d",
+   "k": 0.54,
+   "cy": 0.5,
+   "w": 1200,
+   "h": 800,
+   "loop": 4
+  },
+  "mini": {
+   "file": "barxp-mini",
+   "v": "2b03399e",
+   "k": 0.9167,
+   "cy": 0.5,
+   "w": 392,
+   "h": 192,
+   "loop": 4
+  },
+  "hero": {
+   "file": "barxp-hero",
+   "v": "df89e960",
+   "k": 0.715,
+   "cy": 0.5,
+   "w": 1890,
+   "h": 1080,
+   "loop": 4
+  }
+ },
+ "ourice": {
+  "card": {
+   "file": "ourice-card",
+   "v": "d4400405",
+   "k": 0.6,
+   "cy": 0.5,
+   "w": 1200,
+   "h": 800,
+   "loop": 4
+  },
+  "mini": {
+   "file": "ourice-mini",
+   "v": "1480f902",
+   "k": 0.9167,
+   "cy": 0.5,
+   "w": 392,
+   "h": 192,
+   "loop": 4
+  },
+  "hero": {
+   "file": "ourice-hero",
+   "v": "eb3ae3ed",
+   "k": 0.734,
+   "cy": 0.5,
+   "w": 1890,
+   "h": 1080,
+   "loop": 4
+  }
+ },
+ "fridge": {
+  "card": {
+   "file": "fridge-card",
+   "v": "cd81973e",
+   "k": 0.58,
+   "cy": 0.5,
+   "w": 1200,
+   "h": 800,
+   "loop": 4
+  },
+  "mini": {
+   "file": "fridge-mini",
+   "v": "4a4c2c6c",
+   "k": 0.9583,
+   "cy": 0.5,
+   "w": 392,
+   "h": 192,
+   "loop": 4
+  },
+  "hero": {
+   "file": "fridge-hero",
+   "v": "93172707",
+   "k": 0.715,
+   "cy": 0.5,
+   "w": 1890,
+   "h": 1080,
+   "loop": 4
+  }
+ },
+ "feedpeek": {
+  "card": {
+   "file": "feedpeek-card",
+   "v": "a9281c10",
+   "k": 0.62,
+   "cy": 0.5,
+   "w": 1760,
+   "h": 800,
+   "loop": 2.4
+  },
+  "mini": {
+   "file": "feedpeek-mini",
+   "v": "5a01314a",
+   "k": 1,
+   "cy": 0.5,
+   "w": 392,
+   "h": 248,
+   "loop": 2.4
+  },
+  "hero": {
+   "file": "feedpeek-hero",
+   "v": "3894a450",
+   "k": 0.773,
+   "cy": 0.5,
+   "w": 2538,
+   "h": 1080,
+   "loop": 2.4
+  }
+ },
+ "winepopper": {
+  "card": {
+   "file": "winepopper-card",
+   "v": "502b528a",
+   "k": 0.54,
+   "cy": 0.5,
+   "w": 1200,
+   "h": 800,
+   "loop": 2.8
+  },
+  "mini": {
+   "file": "winepopper-mini",
+   "v": "763325a6",
+   "k": 0.9583,
+   "cy": 0.5,
+   "w": 392,
+   "h": 192,
+   "loop": 2.8
+  },
+  "hero": {
+   "file": "winepopper-hero",
+   "v": "402bbaab",
+   "k": 0.813,
+   "cy": 0.5,
+   "w": 1890,
+   "h": 1080,
+   "loop": 2.8
+  }
+ },
+ "fitting": {
+  "card": {
+   "file": "fitting-card",
+   "v": "6603d000",
+   "k": 0.66,
+   "cy": 0.5,
+   "w": 1200,
+   "h": 800,
+   "loop": 1,
+   "finish": true
+  },
+  "mini": {
+   "file": "fitting-mini",
+   "v": "21afdc71",
+   "k": 1,
+   "cy": 0.5,
+   "w": 392,
+   "h": 200,
+   "loop": 1,
+   "finish": true
+  },
+  "hero": {
+   "file": "fitting-hero",
+   "v": "4b2f5a35",
+   "k": 0.797,
+   "cy": 0.5,
+   "w": 1890,
+   "h": 1080,
+   "loop": 1,
+   "finish": true
+  }
+ },
+ "vibe": {
+  "card": {
+   "file": "vibe-card",
+   "v": "d071bda2",
+   "k": 0.495,
+   "cy": 0.5,
+   "w": 1200,
+   "h": 800,
+   "loop": 9.5
+  }
+ },
+ "guapore": {
+  "card": {
+   "file": "guapore-card",
+   "v": "d53aeae1",
+   "k": 0.58,
+   "cy": 0.5,
+   "w": 1200,
+   "h": 800,
+   "loop": 4
+  },
+  "mini": {
+   "file": "guapore-mini",
+   "v": "74954d0b",
+   "k": 1,
+   "cy": 0.5,
+   "w": 392,
+   "h": 192,
+   "loop": 4
+  }
+ },
+ "myhangs": {
+  "mini": {
+   "file": "myhangs-mini",
+   "v": "3f94d1e9",
+   "k": 1,
+   "cy": 0.5,
+   "w": 392,
+   "h": 256,
+   "loop": 0
+  },
+  "hero": {
+   "file": "myhangs-hero",
+   "v": "5581b8ae",
+   "k": 0.792,
+   "cy": 0.5,
+   "w": 1890,
+   "h": 1080,
+   "loop": 0
+  }
+ }
+}

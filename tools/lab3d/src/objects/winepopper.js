@@ -16,14 +16,16 @@ export async function build({ env, base }) {
   const im = await loadImage(base + "images/3d/lab/wp-mark.webp"), t = paint(256, 300, (x) => { x.translate(128, 150); x.rotate(Math.PI / 2); x.drawImage(im, -150, -128, 300, 256); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#e6e2dc"; x.fillRect(0, 0, 256, 300); }), arc = 32 / 45;
   add(new THREE.CylinderGeometry(45.06, 45.06, 37, 32, 1, true, -arc / 2, arc), new THREE.MeshPhysicalMaterial({ map: t, transparent: true, metalness: 0.55, roughness: 0.4, envMap, polygonOffset: true, polygonOffsetFactor: -2 })).position.y = Y0 - 142.5;
   const f = frame(scene, g), rnd = random(9);
-  const gas = Array.from({ length: 46 }, () => { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff(), color: "#ffffff", transparent: true, opacity: 0, depthWrite: false })); p.userData = { o: rnd(), a: (rnd() - 0.5) * 0.34, v: 0.75 + rnd() * 0.5, s: 0.7 + rnd() * 0.7, w: rnd() * 6 }; g.add(p); return p; });
-  const LOOP = 2.6;
-  return { scene, elevation: 6 * deg, distance: DISTANCE, exposure: look.exposure, still: { size: 1.0374, x: -0.0002, y: 0.0106 },
+  const N = 150, gas = Array.from({ length: N }, (_, i) => { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff(), color: "#ffffff", transparent: true, opacity: 0, depthWrite: false })); p.userData = { o: i / N, a: (rnd() - 0.5) * 0.3, v: 0.8 + rnd() * 0.45, s: 0.75 + rnd() * 0.6, w: rnd() * 6 }; g.add(p); return p; });
+  const jet = [[0, 1], [0.7, 0.55]].map(([turn, k]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0), new THREE.MeshBasicMaterial({ map: paint(256, 64, (x) => { for (let i = 0; i < 256; i++) { const q = i / 256, w = 3 + 27 * q, y = x.createLinearGradient(0, 32 - w, 0, 32 + w), a = (1 - q) ** 1.3 * Math.min(1, q * 40); y.addColorStop(0, "rgba(255,255,255,0)"); y.addColorStop(0.5, `rgba(255,255,255,${a})`); y.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = y; x.fillRect(i, 32 - w, 1, 2 * w); } }), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.position.set(3.6, Y0 - 598, 0); m.rotation.x = turn; m.userData.k = k; g.add(m); return m; });
+  const LOOP = 2.8, HOLD = 1.55; // pressed for a good second and a half
+  return { scene, loop: LOOP, elevation: 6 * deg, distance: DISTANCE, exposure: look.exposure, still: { size: 1.0374, x: -0.0002, y: 0.0106 },
     pose(s, cam) {
-      const h = s.h, t = Math.max(0, s.on - 0.45) % LOOP, down = s.on > 0.45 ? Math.min(1, t / 0.09) * (1 - THREE.MathUtils.smoothstep(t, 1.05, 1.25)) : 0; f.set(s, -0.35 * h + 0.2 * s.sx * h);
-      button.position.y = -19 * down * h; f.tilt.rotation.set(0, 0, 0.2 * h); f.tilt.position.y = -6 * down * h;
-      gas.forEach((p) => { const u = p.userData, born = 0.08 + u.o * 0.95, a = (t - born) / 0.85; if (s.on < 0.45 || a <= 0 || a >= 1) { p.material.opacity = 0; return; } // fast out of the hole, then it slows, spreads and fades
-        const d = 200 * u.v * (1 - Math.exp(-3.4 * a)), y = Math.sin(u.a) * d + 26 * a * a + Math.sin(a * 5 + u.w) * 7 * a; p.position.set(4 + Math.cos(u.a) * d, Y0 - 598 + y, Math.sin(u.w) * d * 0.16); p.scale.setScalar((7 + 92 * a) * u.s); p.material.opacity = h * 0.85 * Math.pow(1 - a, 1.4) * Math.min(1, a * 12); });
-      cam.wide = lerp(1, 1.04, h);
+      const h = s.h, t = Math.max(0, s.on - 0.45) % LOOP, on = s.on > 0.45, down = on ? Math.min(1, t / 0.09) * (1 - THREE.MathUtils.smoothstep(t, HOLD, HOLD + 0.2)) : 0, blow = on ? THREE.MathUtils.smoothstep(t, 0.07, 0.13) * (1 - THREE.MathUtils.smoothstep(t, HOLD - 0.05, HOLD + 0.22)) : 0, shake = blow * h;
+      f.set(s, -0.35 * h + 0.2 * s.sx * h); button.position.y = -19 * down * h; f.tilt.rotation.set(0, 0, 0.2 * h + 0.03 * blow * h + 0.003 * Math.sin(t * 95) * shake); f.tilt.position.set(-0.03 * blow * h, -0.02 * down * h, 0); // the kick of the gas
+      jet.forEach((m) => { m.scale.set(235 * (0.9 + 0.1 * Math.sin(t * 70)), 46, 1); m.material.opacity = h * blow * m.userData.k * (0.85 + 0.15 * Math.sin(t * 83)); });
+      gas.forEach((p) => { const u = p.userData, born = 0.08 + u.o * (HOLD - 0.08), a = (t - born) / 1.05; if (!on || a <= 0 || a >= 1) { p.material.opacity = 0; return; } // fast out of the hole, then it slows, billows and fades
+        const d = 400 * u.v * (1 - Math.exp(-3.6 * a)), y = Math.sin(u.a) * d + 60 * a * a + Math.sin(a * 5 + u.w) * 15 * a; p.position.set(4 + Math.cos(u.a) * d, Y0 - 598 + y, Math.sin(u.w) * d * 0.17); p.scale.setScalar((9 + 190 * a ** 0.85) * u.s); p.material.opacity = h * 0.62 * Math.pow(1 - a, 1.3) * Math.min(1, a * 14); });
+      cam.wide = lerp(1, 1.06, h); cam.look.y -= 0.1 * h; cam.pos.y -= 0.1 * h; cam.look.x += 0.1 * h; cam.pos.x += 0.1 * h;
     } };
 }

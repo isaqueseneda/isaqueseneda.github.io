@@ -316,9 +316,9 @@ function renderTheSection() {
   `;
 }
 
-// ShieldFont's two panels are drawn by the browser itself (see .sf3d in the CSS). Dragging turns them around a shared upright axis.
+// ShieldFont's two panels are drawn by the browser itself (see .sf3d in the CSS). On its project page, dragging turns them around a shared upright axis.
 function setupPanels(root) {
-  root.querySelectorAll(".has-3d").forEach((el) => {
+  root.querySelectorAll(".cover.has-3d").forEach((el) => {
     const panels = el.querySelector(".sf3d"); if (!panels || el.dataset.panelsReady) return; el.dataset.panelsReady = "1";
     const free = el.classList.contains("cover"); let id = null, x = 0, far = 0, yaw = 0, speed = 0, t = 0, raf = 0, last = 0, home = false;
     const draw = () => {
@@ -348,6 +348,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const placeholder = document.querySelector(".thumbnails-placeholder");
   if (placeholder) placeholder.innerHTML = renderTheSection();
   setupPanels(document);
-  // the 3D engine: 7 KB now, the rest only when an object is about to be needed
-  if (document.querySelector("[data-lab]")) import("./lab3d/lab.js").catch((e) => console.warn("3D", e));
+  // plays the pre-rendered clips on hover; the 3D engine itself loads only when a visitor asks for it on a project page
+  if (document.querySelector("[data-lab]")) import("./lab3d/clips.js").catch((e) => console.warn("3D", e));
 });

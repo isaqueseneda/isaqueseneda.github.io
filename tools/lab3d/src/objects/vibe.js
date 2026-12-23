@@ -34,6 +34,6 @@ export async function build({ env, base }) {
     c.fillStyle = "rgba(0,0,0,.16)"; for (let i = 0; i < H; i += 4) c.fillRect(0, i, W, 1.4); const v = c.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, W * 0.66); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.5)"); c.fillStyle = v; c.fillRect(0, 0, W, H); c.restore(); map.needsUpdate = true;
   }
   draw(-1);
-  return { scene, elevation: 0, distance: DISTANCE, exposure: 1, still: { size: 1.5589, x: -0.0004, y: 0.0052 },
+  return { scene, loop: 9.5, elevation: 0, distance: DISTANCE, exposure: 1, still: { size: 1.5589, x: -0.0004, y: 0.0052 },
     pose(s, cam) { const h = s.h * f.facing(s); f.set(s, (-0.16 + 0.1 * s.sx) * h); const t = s.h > 0.02 ? Math.max(0, s.on - 0.35) : -1, key = t < 0 ? "still" : String(Math.floor(t * 24)); if (key !== last) { draw(t); last = key; } cam.pos.lerp(new THREE.Vector3(0.05 + s.sx * 0.1, 0.16 + s.sy * 0.08, 2.6), h); cam.look.lerp(new THREE.Vector3(0, 0.07, 0.4), h); cam.wide = lerp(1, 1.28, h); cam.centre = h; } };
 }

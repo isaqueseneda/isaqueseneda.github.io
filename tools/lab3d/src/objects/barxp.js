@@ -1,7 +1,7 @@
 // Bar Experience badge (Heineken): the site's own artwork, in three separate layers. The two ribbons hang behind, then the green
-// rosette, then the white centre. Hover: the layers come apart and slide against each other, following the pointer; the ribbons sway late.
+// rosette, then the white centre. Hover: the badge (green and white, one piece) lifts off the two ribbons, which sway late behind it.
 import * as THREE from "three";
-import { DISTANCE, deg, frame, loadImage, paint, texture } from "../kit.js";
+import { BEAT, DISTANCE, deg, frame, loadImage, paint, texture } from "../kit.js";
 import art from "./barxp-outline.json";
 export async function build({ env, base }) {
   const scene = new THREE.Scene(), envMap = (scene.environment = env.room()); scene.environmentIntensity = 1.25; scene.environmentRotation.set(-25 * deg, 40 * deg, 0);
@@ -27,8 +27,8 @@ export async function build({ env, base }) {
   const f = frame(scene, g), P = { r: rosette.position.clone(), d: dome.position.clone(), l: left.position.clone(), e: rite.position.clone() };
   return { scene, elevation: 4 * deg, distance: DISTANCE, still: { size: 1.2125, x: -0.0003, y: -0.009 },
     pose(s) {
-      const h = s.h, t = s.time; s.lx ??= 0; s.ly ??= 0; s.lx += (s.sx - s.lx) * 0.05; s.ly += (s.sy - s.ly) * 0.05; const x = s.sx + 0.35 * Math.sin(t * 1.1) * h, y = s.sy + 0.3 * Math.cos(t * 0.9) * h; f.set(s, (-0.3 + 0.42 * s.sx + 0.16 * Math.sin(t * 0.9)) * h); f.tilt.rotation.x = -0.24 * s.sy * h;
-      rosette.position.set(P.r.x + 0.028 * x * h, P.r.y + (0.035 + 0.024 * y) * h, P.r.z + 0.13 * h); dome.position.set(P.d.x + 0.06 * x * h, P.d.y + (0.045 + 0.05 * y) * h, P.d.z + 0.34 * h); rosette.rotation.z = 0; 
-      left.position.set(P.l.x - 0.02 * h, P.l.y - 0.03 * h, P.l.z - 0.12 * h); rite.position.set(P.e.x + 0.02 * h, P.e.y - 0.03 * h, P.e.z - 0.18 * h); left.rotation.z = (-0.16 - 0.16 * s.lx + 0.035 * Math.sin(t * 1.7)) * h; rite.rotation.z = (0.16 - 0.16 * s.lx + 0.035 * Math.sin(t * 1.7 + 0.8)) * h; left.rotation.x = rite.rotation.x = (0.14 * s.ly + 0.06 * Math.sin(t * 1.3)) * h;
+      const h = s.h, t = s.time * BEAT; s.lx ??= 0; s.ly ??= 0; s.lx += (s.sx - s.lx) * 0.05; s.ly += (s.sy - s.ly) * 0.05; const x = s.sx + 0.5 * Math.sin(t) * h, y = s.sy + 0.4 * Math.cos(t) * h; f.set(s, (-0.3 + 0.42 * s.sx + 0.2 * Math.sin(t)) * h); f.tilt.rotation.x = (-0.24 * s.sy + 0.07 * Math.cos(t)) * h;
+      const dx = 0.035 * x * h, dy = (0.03 + 0.024 * y) * h, dz = 0.2 * h; rosette.position.set(P.r.x + dx, P.r.y + dy, P.r.z + dz); dome.position.set(P.d.x + dx, P.d.y + dy, P.d.z + dz); // green and white move as one piece
+      left.position.set(P.l.x - 0.02 * h, P.l.y - 0.03 * h, P.l.z - 0.12 * h); rite.position.set(P.e.x + 0.02 * h, P.e.y - 0.03 * h, P.e.z - 0.16 * h); left.rotation.z = (-0.16 - 0.16 * s.lx + 0.05 * Math.sin(t - 0.9)) * h; rite.rotation.z = (0.16 - 0.16 * s.lx + 0.05 * Math.sin(t - 0.6)) * h; left.rotation.x = rite.rotation.x = (0.14 * s.ly + 0.07 * Math.sin(t - 1.2)) * h;
     } };
 }

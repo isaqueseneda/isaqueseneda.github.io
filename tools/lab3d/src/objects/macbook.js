@@ -12,6 +12,6 @@ export async function build({ env, base }) {
     const p = metal ? surface(m, { color: "#65666b", metalness: 1, roughness: 0.38, frost: 0.25, frostRepeat: 5, envMapIntensity: 1.1 }) : m; done.set(m, p); n.material = p;
   });
   const f = frame(scene, model), scr = screenOf(screen, f);
-  return { scene, elevation: 12 * deg, distance: DISTANCE, exposure: look.exposure, alive: false, still: { size: 1.6077, x: -0.0004, y: -0.0712 },
-    pose(s, cam) { const h = s.h * f.facing(s); f.set(s); fly(cam, scr, h, { u: 0.3, v: 0.45, show: 0.56, tall: 0.7, fit: "fill", wide: 1.9, sx: s.sx, sy: s.sy, lift: -0.1 }); } };
+  return { scene, elevation: 12 * deg, distance: DISTANCE, exposure: look.exposure, alive: false, loop: 0, still: { size: 1.6077, x: -0.0004, y: -0.0712 },
+    pose(s, cam) { const h = s.h * f.facing(s); f.set(s); fly(cam, scr, h, { u: 0.518, v: 0.385, show: 0.83, tall: 0.62, wide: 1.7, sx: s.sx, sy: s.sy, lift: -0.1 }); } };
 }

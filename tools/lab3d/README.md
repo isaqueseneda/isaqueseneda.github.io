@@ -1,17 +1,23 @@
 # The 3D objects on the site
 
-Every thumbnail, project page and About thumb marked `data-lab="name"` becomes a live three.js object. One renderer draws them all; each picture is copied onto the card.
+The objects are three.js scenes (`src/objects/`, one file each), but the site does not run them live. Every thumbnail, project page and About thumb marked `data-lab="name"` shows a still picture, and on hover plays a short clip rendered beforehand from the 3D object. On a project page, a click asks "activate 3D mode?"; only a yes loads the 3D engine.
 
-- `npm install`, then `npm run build` (or `node build.mjs`): writes `js/lab3d/`. The folder is emptied and rewritten, so never edit it by hand.
-- `python3 serve.py`: the site on http://127.0.0.1:8931, without caching. `tools/lab3d/preview.html` shows the objects alone.
-- `src/lab.js`: finds the cards, loads the objects, and handles hover, dragging and touch. `src/stage.js`: renderer, light and camera. `src/kit.js`: shared materials. `src/objects/`: one file per object.
+- `src/clips.js`: the small player that loads with every page. Clips are fetched one by one, nearest first, after the page itself.
+- `src/lab.js`: 3D mode. The object turns on its upright axis and is drawn only while something moves. `src/stage.js`: renderer, light, camera. `src/kit.js`: shared materials.
+- `npm install`, then `node build.mjs`: writes `js/lab3d/`. The folder is emptied and rewritten, so never edit it by hand.
+- `python3 serve.py`: the site on http://127.0.0.1:8931, without caching.
 
-How it loads: the still picture shows at once, then the engine, then one object at a time starting nearest the middle of the screen. The still leaves when the first 3D frame is ready. With reduced motion or data saving, an object loads only when touched.
+## Changing how an object looks or moves
 
-How it turns: cards spin on the upright axis and return to the front; project pages turn any way round. On a phone, a sideways swipe turns and an up or down swipe scrolls. The canvas ignores the pointer, so the site's own cursor picture stays on.
+    export LAB_WORK=/some/roomy/folder/            # lossless masters, about 1 GB in all
+    node render.mjs look out.jpg fridge:card:0,1,2.4   # a quick look at some moments (seconds)
+    node render.mjs clips fridge                   # its clips: card, mini, hero (no name: all, 30 to 40 minutes on the old Intel Mac)
+    node render.mjs stills fridge                  # the resting pictures, so the swap from picture to clip stays invisible
+    node encode.mjs                                # WebM + MOV into images/3d/clips, and src/clips.json (add names like fridge-card for some)
+    node build.mjs
 
-After changing how an object looks at rest, render the stills again with `stills.js` on the preview page, or the swap from picture to 3D will show.
+A clip is one file: opening (1.8 s), a loop, closing (1.8 s). Idle movement must repeat exactly within the loop: use whole multiples of `BEAT` (kit.js), or give the object its own `loop` length. WebM (VP9) is for Chrome, Edge and Firefox; MOV (HEVC) for Safari and every iPhone browser: both have real transparency, so light, dark and hover colours all work.
 
-`slim.mjs` shrinks the original models into `images/3d/lab/*.glb`. The originals are too heavy for this repo and are kept outside it. `measure.mjs` tests speed, dragging and touch in a hidden Chrome.
+`measure.mjs` tests speed, hovering, touch, 3D mode and the About page in a hidden Chrome. `slim.mjs` shrinks original models into `images/3d/lab/*.glb`; the originals are too heavy for this repo and are kept outside it.
 
 Credits (CC BY 4.0, also in the site footer): MacBook Pro by jackbaeten, iPad Pro by eltayerkebulan. The phone is described in `tools/boring-phone`.

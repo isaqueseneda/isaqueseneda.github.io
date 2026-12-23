@@ -17,7 +17,7 @@ export async function build({ env, base }) {
   const phone = buildPhone(tex), centre = new THREE.Group(), pose = new THREE.Group(), turn = new THREE.Group(); centre.add(phone); pose.add(centre); turn.add(pose); turn.scale.setScalar(U); scene.add(turn);
   const at = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x * deg, y * deg, z * deg)), rest = at(-32, 28.6, 35.3), wide = at(-9, -17, 5), Y = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), REST = 25.4 * deg;
   return {
-    scene, elevation: 0, distance: DISTANCE, paper: true, alive: false, still: { size: 1.0302, x: -0.063, y: -0.0478 },
+    scene, elevation: 0, distance: DISTANCE, paper: true, alive: false, loop: 0, still: { size: 1.0302, x: -0.063, y: -0.0478 },
     pose(s, cam) {
       const h = s.h, open = lerp(REST, OPEN, h); phone.userData.hinge.rotation.x = -open;
       pose.quaternion.slerpQuaternions(rest, wide, h); centre.position.set(0, lerp(-3.5, -46, h), lerp(-2, 10, h));

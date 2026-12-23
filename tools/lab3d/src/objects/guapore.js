@@ -1,7 +1,7 @@
 // PROCESSO44: the Guapore poster behind, the DO FUTURO record in front, as two separate layers (measured on images/0combo.png).
-// Hover: like the ShieldFont panels, the poster rises and the record drops, with space between them, and the disc slides out turning.
+// Hover: like the ShieldFont panels, the record comes forward off the poster, close to us, and the disc slides out turning.
 import * as THREE from "three";
-import { DISTANCE, deg, frame, grain, loadImage, paint, random, studioLook, texture } from "../kit.js";
+import { BEAT, DISTANCE, deg, frame, part, grain, loadImage, paint, random, studioLook, texture } from "../kit.js";
 export async function build({ env, base }) {
   const scene = new THREE.Scene(), look = studioLook(scene, env), envMap = scene.environment, g = new THREE.Group(), back = new THREE.Group(), front = new THREE.Group(); g.add(back, front);
   const [pi, bi, ci] = await Promise.all(["guapore-poster", "guapore-back", "guapore-cover"].map((n) => loadImage(`${base}images/3d/lab/${n}.webp`))), phys = (o) => new THREE.MeshPhysicalMaterial({ envMap, envMapIntensity: 0.6, ...o }), box = (to, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); to.add(o); return o; };
@@ -12,7 +12,8 @@ export async function build({ env, base }) {
   const vinyl = (label) => paint(N, N, (x) => { const c = N / 2, k = c / R, rnd = random(7); x.fillStyle = "#0a0a0a"; x.beginPath(); x.arc(c, c, c, 0, 7); x.fill(); for (let r = R - 4; r > LR + 14; r -= 0.9) { const track = [0.42, 0.58, 0.74].some((q) => Math.abs((r - LR) / (R - LR) - q) < 0.006), v = 40 + rnd() * 18; x.strokeStyle = track ? "rgba(0,0,0,.9)" : `rgba(${v},${v},${v},.55)`; x.lineWidth = 0.8; x.beginPath(); x.arc(c, c, r * k, 0, 7); x.stroke(); }
     x.fillStyle = "#f1f0ec"; x.beginPath(); x.arc(c, c, LR * k, 0, 7); x.fill(); x.strokeStyle = "rgba(0,0,0,.12)"; x.lineWidth = 1.5; x.beginPath(); x.arc(c, c, LR * 0.42 * k, 0, 7); x.stroke(); if (label) { x.fillStyle = "#111"; x.font = `500 ${Math.round(LR * 0.3 * k)}px Inter, system-ui, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.save(); x.translate(c, c); x.rotate(-Math.PI / 2); x.fillText(label, 0, 0); x.restore(); } x.fillStyle = "#000"; x.beginPath(); x.arc(c, c, 4 * k, 0, 7); x.fill(); });
   const vm = (map) => phys({ map, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.2, envMapIntensity: 0.9 }), disc = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 1.6, 128), [phys({ color: "#0b0b0b", roughness: 0.4 }), vm(vinyl("unburden")), vm(vinyl(""))]), spin = new THREE.Group(); disc.rotation.x = Math.PI / 2; spin.add(disc); spin.position.set(X + 277, Y, 0); front.add(spin);
-  const f = frame(scene, g);
+  const f = frame(scene, g), at = new THREE.Vector3(), to = new THREE.Vector3();
   return { scene, elevation: 8 * deg, distance: DISTANCE, exposure: look.exposure, still: { size: 1.3128, x: 0.0001, y: -0.0478 },
-    pose(s) { const h = s.h, t = s.time; f.set(s, (-0.3 + 0.16 * s.sx) * h); f.tilt.rotation.x = -0.06 * s.sy * h; back.position.set(-58 * h, 78 * h, -170 * h); front.position.set(44 * h, -46 * h, 150 * h); spin.position.x = X + 277 + 46 * h; s.r = (s.r || 0) + (s.time - (s.t1 ?? s.time)) * 1.5 * h; s.t1 = s.time; if (h === 0) s.r = 0; spin.rotation.z = -s.r * h; } };
+    pose(s, cam) { const h = s.h; f.set(s, (-0.3 + 0.16 * s.sx) * h); f.tilt.rotation.x = -0.06 * s.sy * h; back.position.set(-58 * h, -34 * h, -170 * h); front.position.set(44 * h, -46 * h, 150 * h); spin.position.x = X + 277 + 46 * h; s.r = (s.r || 0) + (s.time - (s.t1 ?? s.time)) * BEAT * h; s.t1 = s.time; if (h === 0) s.r = 0; spin.rotation.z = -s.r;
+      const z = part(h, 0, 1) * (s.q ? 0 : 1); if (z) { at.set((X + 175 - f.centre.x + 44) * f.unit, (Y + 104 - f.centre.y - 46) * f.unit, 0); cam.look.lerp(at, z); cam.pos.lerp(to.copy(at).add(cam.pos.clone().multiplyScalar(0.62)), z); cam.centre = z; } } };
 }

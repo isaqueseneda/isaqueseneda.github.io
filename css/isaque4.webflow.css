@@ -325,33 +325,42 @@ img {
   background-image: none;
 }
 
-/* The split, as on shieldfont.org but subtler: the back panel rises, the glass sheet drops.
-   Cards (homepage grid, about page): on hover or keyboard focus. Hero: a slow breath around a small split. */
+/* Cards (homepage grid, about page): on hover or keyboard focus the camera comes in on the top right corner of the panels.
+   Hero: a slow breath around a small split. */
 .sf3d-back,
 .sf3d-front {
   transition: translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+.thumb.shieldfont.has-3d {
+  overflow: hidden;
+}
+
+.thumb .sf3d,
+.cv-thumb .sf3d {
+  transition: transform 1.1s cubic-bezier(0.3, 0.1, 0.15, 1), height 1.1s cubic-bezier(0.3, 0.1, 0.15, 1);
+}
+
 @media (hover: hover) {
-  .thumb.shieldfont:hover .sf3d-back,
-  .cv-thumb.has-3d:hover .sf3d-back {
-    translate: 0 -6cqh;
+  .thumb.shieldfont:hover .sf3d {
+    height: 135%;
+    transform: translate(-73.8%, -26.2%);
   }
 
-  .thumb.shieldfont:hover .sf3d-front,
-  .cv-thumb.has-3d:hover .sf3d-front {
-    translate: 0 3cqh;
+  .cv-thumb.has-3d:hover .sf3d {
+    height: 204%;
+    transform: translate(-67.6%, -32.4%);
   }
 }
 
-.thumb.shieldfont:focus-visible .sf3d-back,
-.cv-thumb.has-3d:focus-visible .sf3d-back {
-  translate: 0 -6cqh;
+.thumb.shieldfont:focus-visible .sf3d {
+  height: 135%;
+    transform: translate(-73.8%, -26.2%);
 }
 
-.thumb.shieldfont:focus-visible .sf3d-front,
-.cv-thumb.has-3d:focus-visible .sf3d-front {
-  translate: 0 3cqh;
+.cv-thumb.has-3d:focus-visible .sf3d {
+  height: 204%;
+    transform: translate(-67.6%, -32.4%);
 }
 
 .shieldfontcover .sf3d-back {
@@ -383,6 +392,8 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .thumb .sf3d,
+  .cv-thumb .sf3d,
   .sf3d-back,
   .sf3d-front {
     transition: none;
@@ -415,6 +426,11 @@ img {
 .cv-thumb.has-3d {
   isolation: isolate;
   overflow: visible;
+}
+
+.cv-thumb.has-3d:hover,
+.cv-thumb.has-3d:focus-visible {
+  overflow: hidden;
 }
 
 .cv-thumb .sf3d {
@@ -461,8 +477,8 @@ img {
   background-color: #d2d2d2;
 }
 
-/* 3D objects (js/lab3d): the still picture sits at --spin-h (its height on the card), centred at --spin-y. The 3D object is
-   drawn on .lab-canvas exactly over it, and the still leaves when the first 3D frame is there. */
+/* 3D objects: the still picture sits at --spin-h (its height on the card), centred at --spin-y. On hover a pre-rendered clip of the
+   3D object plays exactly over it (js/lab3d/clips.js). */
 .thumb.has-lab,
 .cv-thumb[data-lab] {
   position: relative;
@@ -471,6 +487,7 @@ img {
 
 .thumb.has-lab[data-lab] {
   background-image: none;
+  overflow: hidden;
 }
 
 .thumb.vibeapps {
@@ -504,14 +521,149 @@ img {
   visibility: hidden;
 }
 
-/* A sideways swipe turns the object; up and down still scrolls the page. */
-[data-lab],
-.has-3d {
+/* The poster comes up behind this title: the title inverts against whatever is behind it (needs a solid card colour). */
+.thumb[data-lab="guapore"] {
+  background-color: #fff;
+}
+
+.thumb[data-lab="guapore"]:hover {
+  background-color: #d2d2d2;
+}
+
+.thumb[data-lab="guapore"] .title {
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+.lab-clip {
+  transition: clip-path 0.25s;
+}
+
+.cv-thumb .lab-clip {
+  clip-path: inset(0);
+}
+
+.cv-thumb.lab-on .lab-clip {
+  clip-path: inset(var(--lab-m, 0) 0 round 4px);
+}
+
+[data-lab] {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+/* In 3D mode, and on ShieldFont's own page, a sideways swipe turns the object; up and down still scrolls the page. */
+.lab-3d,
+.cover.has-3d {
   touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
-  -webkit-user-drag: none;
-  -webkit-touch-callout: none;
+}
+
+.hero-3d:not(.lab-3d) {
+  cursor: url("../images/cursor-link.png") 53 53, pointer;
+}
+
+.hero-3d:focus {
+  outline: none;
+}
+
+.lab-open,
+.lab-ask button {
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  text-transform: uppercase;
+  padding: 10px 12px;
+  color: #000;
+  background: #f2f2f2;
+  border: 0;
+  border-radius: 0;
+  cursor: url("../images/cursor-link.png") 53 53, pointer;
+}
+
+.lab-open {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+}
+
+.lab-open:hover,
+.lab-ask button:hover {
+  background: #d2d2d2;
+}
+
+.lab-open:focus-visible,
+.lab-ask button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.lab-ask {
+  width: min(360px, calc(100vw - 32px));
+  margin: auto;
+  padding: 24px;
+  font-family: "JetBrains Mono", monospace;
+  color: #000;
+  background: #fff;
+  border: 1px solid #000;
+  cursor: url("../images/cursor.png") 53 53, auto;
+}
+
+.lab-ask::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.lab-ask p {
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.lab-ask small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.7;
+}
+
+.lab-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.lab-ask .lab-row button:first-child {
+  flex: 1;
+  color: #fff;
+  background: #000;
+}
+
+.lab-busy .lab-still,
+.lab-busy .lab-clip {
+  opacity: 0.06 !important;
+  transition: opacity 0.3s;
+}
+
+.lab-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.lab-loading i {
+  width: 180px;
+  height: 2px;
+  background: linear-gradient(currentColor, currentColor) left / calc(var(--k, 0) * 100%) 100% no-repeat, rgba(128, 128, 128, 0.35);
+  transition: background-size 0.5s;
 }
 
 /* About page: the same objects, small. */

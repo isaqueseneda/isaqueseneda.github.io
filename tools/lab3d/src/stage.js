@@ -11,9 +11,9 @@ const OBJECTS = {
 const FOV = 24, HALF = Math.tan((FOV * Math.PI) / 360), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 const mix = THREE.MathUtils.lerp, tmpQ = new THREE.Quaternion(), ONE = new THREE.Quaternion();
 
-export function createStage(base) {
+export function createStage(base, best = false) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(1); renderer.setClearColor(0, 0); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NeutralToneMapping; renderer.transmissionResolutionScale = 0.7;
+  renderer.setPixelRatio(1); renderer.setClearColor(0, 0); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NeutralToneMapping; renderer.transmissionResolutionScale = best ? 1 : 0.7;
   const env = environments(renderer), loads = new Map(), objects = new Map(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 60); let W = 0, H = 0;
   renderer.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault());
 
@@ -21,7 +21,7 @@ export function createStage(base) {
 
   function aim(o, x) {
     const v = x.view, s = x.s, m = o.still, side = v.sh * m.size; // side: how many css pixels the object's square frame takes
-    const cam = { pos: new THREE.Vector3(0, Math.sin(o.elevation), Math.cos(o.elevation)).multiplyScalar(o.distance), look: new THREE.Vector3(), wide: 1, centre: 0, side, view: v, aspect: v.w / v.h, half: (HALF * v.h) / side };
+    const cam = { pos: new THREE.Vector3(0, Math.sin(o.elevation), Math.cos(o.elevation)).multiplyScalar(o.distance), look: new THREE.Vector3(), wide: 1, centre: 0, side, view: v, aspect: v.fit || v.w / v.h, half: (HALF * v.h) / side };
     o.pose(s, cam);
     camera.fov = (2 * Math.atan(cam.half * cam.wide) * 180) / Math.PI; camera.aspect = v.w / v.h; camera.near = Math.max(0.01, cam.pos.distanceTo(cam.look) - 3); camera.far = 40;
     camera.position.copy(cam.pos); camera.up.set(0, 1, 0); camera.lookAt(cam.look); if (cam.roll) camera.rotateZ(cam.roll);
