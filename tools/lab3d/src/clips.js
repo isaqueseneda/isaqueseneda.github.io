@@ -4,10 +4,11 @@
 //
 //   a clip = opening (START), a loop that repeats while pointed at, closing (OUT); all in one file with a transparent background
 //   touch  = the card in the middle of the screen plays by itself
-import CLIPS from "./clips.json"; import { drag } from "./drag.js"; import { panels } from "./panels.js";
+import CLIPS from "./clips.json"; import { drag } from "./drag.js";
 const START = 1.8, media = (q) => window.matchMedia(q), calm = media("(prefers-reduced-motion: reduce)"), mouse = media("(hover: hover) and (pointer: fine)");
 const saver = () => !!(navigator.connection && navigator.connection.saveData), base = new URL("../../", import.meta.url).href;
 const safari = /apple/i.test(navigator.vendor || ""), ext = safari ? "mov" : "webm"; // Safari and all iPhone browsers want HEVC for transparent video, the others VP9
+const RIGHT = { shieldfont: 0.34 }, SPACE = 32; // objects whose opened picture keeps the same free space on the right of a card, whatever its width: where it ends, as a share of the clip height from the middle
 const all = new Set(), files = new Map(), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // how far open the scene is after t seconds (the same soft spring the renderer uses), and the reverse
@@ -30,6 +31,7 @@ class Clip {
   place() { // the object in the clip goes exactly over the object in the still picture
     const e = this.el, c = this.c, o = e.getBoundingClientRect(), b = this.still.getBoundingClientRect(), z = o.width / (e.offsetWidth || o.width) || 1, sh = Math.min(b.height / z, ((b.width / z) * (this.still.naturalHeight || 1)) / (this.still.naturalWidth || 1)), h = sh / c.k, w = (h * c.w) / c.h;
     const x = (b.left + b.width / 2 - o.left) / z - e.clientLeft - w / 2, y = (b.top + b.height / 2 - o.top) / z - e.clientTop - h * c.cy; e.style.setProperty("--lab-m", Math.max(0, -y) + "px");
+    if (RIGHT[this.name] && this.kind === "card") e.style.setProperty("--lab-dx", Math.max(0, e.offsetWidth / 2 - SPACE - RIGHT[this.name] * h) + "px");
     for (const v of [this.a, this.b]) if (v) Object.assign(v.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
   }
   play(on) { if (this.off) return; this.want = on && !calm.matches; if (this.want) this.run(); else this.stop(); }
@@ -93,7 +95,6 @@ function centre() { // no hover on touch screens: what is in the middle of the s
   for (const x of all) { if (x.kind === "mini" || x.off) continue; const r = x.el.getBoundingClientRect(), d = Math.max(0, x.kind === "hero" ? Math.abs(r.top + r.height / 2 - mid) * 0.6 : Math.abs(r.top + r.height / 2 - mid)) + Math.abs(r.left + r.width / 2 - innerWidth / 2) * 0.2; if (d < d0) { d0 = d; best = x; } }
   for (const x of all) if (x.kind !== "mini" && x.want !== (x === best)) x.play(x === best);
 }
-document.querySelectorAll(".cover.has-3d").forEach(panels);
 const els = [...document.querySelectorAll("[data-lab]")].filter((e) => CLIPS[e.dataset.lab] && e.querySelector(".lab-still"));
 const near = new IntersectionObserver((es) => { es.forEach((e) => { const x = e.target.lab; x.near = e.isIntersecting; if (!x.near && x.want && !mouse.matches) x.play(false); }); if (ready) queue(); }, { rootMargin: "50% 0px" }); let ready = false;
 els.forEach((el) => { el.lab = new Clip(el); near.observe(el); });

@@ -38,7 +38,7 @@ export async function build({ env, base }) {
       const bob = Math.sin(t * BEAT) * 8 * away; at.set(0, capY, 0).applyEuler(cap.rotation); cap.position.set((s.free ? 150 : 420) * away - at.x, capY + 46 * un + (s.free ? 235 : 420) * up + bob - at.y, -170 * away - at.z);
       mist.forEach((p) => { const u = p.userData, life = (t * 0.25 + u.o) % 1, r = 150 + 170 * life; p.position.set(Math.cos(u.a) * r, Y0 - 372 + 46 * Math.sin(life * 2.2) - 210 * life * life, Math.sin(u.a) * r); p.scale.setScalar((150 + 190 * life) * u.s); p.material.opacity = (s.free ? 0.34 : 0.34 - 0.2 * dive) * away * Math.sin(Math.PI * Math.min(1, life * 1.05)); });
       if (s.free) { cam.wide = lerp(1, 1.3, away); cam.look.y += 0.22 * away; cam.pos.y += 0.22 * away; return; }
-      f.holder.updateMatrixWorld(true); eye.set(0, Y0 - 372, 0); body.localToWorld(eye); eye.y += s.kind === "card" ? 0.05 : 0.01; axis.set(0, 1, 0).transformDirection(body.matrixWorld); // hover: all the way in, looking down on the ice
-      const d = (2 * 214 * f.unit * (s.kind === "card" ? 1.45 : 1.22)) / (2 * cam.half); from.copy(axis).multiplyScalar(0.72).add(V.set(0, 0.05, 0.62)).normalize(); cam.look.lerp(eye, dive); cam.pos.lerp(from.multiplyScalar(d).add(eye), dive); cam.centre = dive;
+      f.holder.updateMatrixWorld(true); eye.set(0, Y0 - (s.kind === "card" ? 700 : 690), 0); body.localToWorld(eye); eye.y += s.kind === "card" ? 0.05 : 0.01; axis.set(0, 1, 0).transformDirection(body.matrixWorld); // hover: all the way in, looking down on the ice
+      const d = (2 * 214 * f.unit * (s.kind === "card" ? 2.8 : 2.3)) / (2 * cam.half); from.copy(axis).multiplyScalar(0.42).add(V.set(0, 0.0, 0.8)).normalize(); cam.look.lerp(eye, dive); cam.pos.lerp(from.multiplyScalar(d).add(eye), dive); cam.centre = dive;
     } };
 }

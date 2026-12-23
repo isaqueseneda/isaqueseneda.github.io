@@ -18,7 +18,7 @@ function getCurrentPage() {
 }
 
 // The 3D objects (js/lab3d, source in tools/lab3d). lab: the object's name; the still picture holds its place until the 3D is ready.
-const STILLS = {
+const STILLS = { shieldfont: "shieldfont",
   boringphone: "boringphone", macbook: "macbook-megatable", mysig: "iphone-mysig", ourice: "ourice", barxp: "barxp",
   fridge: "heineken-fridge", feedpeek: "ipad-feedpeek", winepopper: "winepopper", fitting: "erasmus-fitting", vibe: "vibe-os", guapore: "guapore",
 };
@@ -39,8 +39,7 @@ const projects = [
     // subtitle: "THE FONT THAT PROTECTS HUMAN WRITING FROM AI",
     subtitle: "WE BUILT A TYPEFACE THAT POISONS AI SCRAPERS",
     tags: ["📐 STRAT", "✏️ CREAT", "📟 #####"],
-    // The two 3D panels (glass sheet over the dark card), drawn by the browser: see .sf3d in the CSS
-    scene: "shieldfont",
+    lab: "shieldfont",
   },
   {
     href: "phone.html",
@@ -242,25 +241,18 @@ const projects = [
   // },
 ];
 
-// ShieldFont's two panels (also in shieldfont.html's hero and about.html)
-const SHIELDFONT_3D =
-  '<span class="sf3d" aria-hidden="true"><span class="sf3d-back"></span>' +
-  '<span class="sf3d-front"><span class="sf3d-ink"></span></span></span>';
-
 // Function to generate HTML for a single project
 function generateProjectHTML(project) {
   const filteredTags = project.tags.filter((tag) => ALLOWED_BADGES.has(tag));
   const currentPage = getCurrentPage();
   const isActive = project.href === currentPage;
   const activeClass = isActive ? " active-thumb" : "";
-  const sceneClass = project.scene ? " has-3d" : "";
 
   return `
-    <a href="${project.href}" class="thumb ${project.cssClass}${activeClass}${sceneClass}${project.lab ? " has-lab" : ""}"${
+    <a href="${project.href}" class="thumb ${project.cssClass}${activeClass}${project.lab ? " has-lab" : ""}"${
       project.lab ? ` data-lab="${project.lab}"` : ""
     }>
       ${project.lab ? `<img class="lab-still" src="images/3d/${STILLS[project.lab]}-still.webp" alt="" decoding="async" draggable="false" />` : ""}
-      ${project.scene === "shieldfont" ? SHIELDFONT_3D : ""}
       <div class="title">
         <div class="thumbtitletext">
           <strong>${project.title}<br />‍</strong>${project.subtitle}
@@ -320,5 +312,5 @@ document.addEventListener("DOMContentLoaded", () => {
   const placeholder = document.querySelector(".thumbnails-placeholder");
   if (placeholder) placeholder.innerHTML = renderTheSection();
   // plays the pre-rendered clips on hover; the 3D engine itself loads only on a click or drag on a project page
-  if (document.querySelector("[data-lab]")) import("./lab3d/clips.js?v=c65918ed").catch((e) => console.warn("3D", e));
+  if (document.querySelector("[data-lab]")) import("./lab3d/clips.js?v=a6e33bf5").catch((e) => console.warn("3D", e));
 });

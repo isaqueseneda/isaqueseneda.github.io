@@ -6,7 +6,7 @@ import { environments } from "./kit.js";
 const OBJECTS = {
   boringphone: () => import("./objects/boringphone.js"), macbook: () => import("./objects/macbook.js"), mysig: () => import("./objects/iphone.js").then((m) => m.mysig), myhangs: () => import("./objects/iphone.js").then((m) => m.myhangs),
   ourice: () => import("./objects/ourice.js"), barxp: () => import("./objects/barxp.js"), fridge: () => import("./objects/fridge.js"), feedpeek: () => import("./objects/ipad.js"),
-  winepopper: () => import("./objects/winepopper.js"), fitting: () => import("./objects/fitting.js"), vibe: () => import("./objects/vibe.js"), guapore: () => import("./objects/guapore.js"),
+  winepopper: () => import("./objects/winepopper.js"), fitting: () => import("./objects/fitting.js"), vibe: () => import("./objects/vibe.js"), shieldfont: () => import("./objects/shieldfont.js"), guapore: () => import("./objects/guapore.js"),
 };
 const FOV = 24, HALF = Math.tan((FOV * Math.PI) / 360), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 const mix = THREE.MathUtils.lerp, tmpQ = new THREE.Quaternion(), ONE = new THREE.Quaternion();
@@ -26,7 +26,7 @@ export function createStage(base, best = false) {
     camera.fov = (2 * Math.atan(cam.half * cam.wide) * 180) / Math.PI; camera.aspect = v.w / v.h; camera.near = Math.max(0.01, cam.pos.distanceTo(cam.look) - 3); camera.far = 40;
     camera.position.copy(cam.pos); camera.up.set(0, 1, 0); camera.lookAt(cam.look); if (cam.roll) camera.rotateZ(cam.roll);
     const cx = mix(v.cx + m.x * v.sh, v.w / 2, cam.centre), cy = mix(v.cy + m.y * v.sh, v.h / 2, cam.centre);
-    camera.setViewOffset(v.w, v.h, v.w / 2 - cx, v.h / 2 - cy, v.w, v.h); camera.updateProjectionMatrix();
+    const [ox, oy] = cam.shift || [0, 0]; camera.setViewOffset(v.w, v.h, v.w / 2 - cx - ox * v.h, v.h / 2 - cy - oy * v.h, v.w, v.h); camera.updateProjectionMatrix();
   }
   function render(o, x, w, h) {
     if (w > W || h > H) { W = Math.max(W, w); H = Math.max(H, h); renderer.setSize(W, H, false); }
