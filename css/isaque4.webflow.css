@@ -625,10 +625,10 @@ html.dark-mode .lab-still.only-light {
   display: flex;
   /* a sneaker with the red Pringles heel; 3D: js/lab3d */
   background-image: url("../images/3d/pringheels-still.webp");
-  background-size: auto 47%;
+  background-size: auto 51%;
   background-position: 50% 50%;
   background-repeat: no-repeat;
-  --spin-h: 47%;
+  --spin-h: 51%;
   color: #000;
   text-decoration: none;
 }

@@ -12,7 +12,6 @@ const safari = /apple/i.test(navigator.vendor || ""), ext = safari ? "mov" : "we
 const FIT = {
   shieldfont: (w, h) => `translateX(${Math.max(0, w / 2 - 32 - 0.34 * h)}px)`, // the same free space on the right at every width
   guapore: (w, h) => `translate(${0.03 * h + Math.max(0, w - 340) * 0.08}px, ${-0.08 * h}px) scale(${Math.min(1.2, Math.max(1, (w - 30) / (0.8 * h)))})`, // a little to the right, and closer where there is room
-  pringheels: (w, h) => `translateY(${0.045 * h}px)`, // the strap stays clear of the title
   feedpeek: (w, h, e) => (e.querySelector(".thumbtagcontainer")?.offsetHeight > 70 ? `translateY(${-0.115 * h}px)` : `translateY(${-0.035 * h}px) scale(1.09)`), // two rows of tags: the port stays above them. Elsewhere its top edge stays out of the title
 };
 const all = new Set(), files = new Map(), wait = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -418,8 +418,8 @@
  "pringheels": {
   "card": {
    "file": "pringheels-card",
-   "v": "be7fb82d",
-   "k": 0.47,
+   "v": "9739894a",
+   "k": 0.51,
    "cy": 0.5,
    "w": 1760,
    "h": 800,
@@ -427,8 +427,8 @@
   },
   "hero": {
    "file": "pringheels-hero",
-   "v": "d1414b24",
-   "k": 0.66,
+   "v": "45fcac11",
+   "k": 0.58,
    "cy": 0.5,
    "w": 2538,
    "h": 1080,
@@ -436,8 +436,8 @@
   },
   "cardDark": {
    "file": "pringheels-dark-card",
-   "v": "2294f95a",
-   "k": 0.47,
+   "v": "4aae20e8",
+   "k": 0.51,
    "cy": 0.5,
    "w": 1760,
    "h": 800,
@@ -445,8 +445,8 @@
   },
   "heroDark": {
    "file": "pringheels-dark-hero",
-   "v": "115af843",
-   "k": 0.66,
+   "v": "345ba4ac",
+   "k": 0.58,
    "cy": 0.5,
    "w": 2538,
    "h": 1080,

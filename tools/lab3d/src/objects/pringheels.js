@@ -1,6 +1,6 @@
 // The Pringheels: a low leather sneaker with the red Pringles heel strapped on. Built by hand, measured on the turning shot of the film (1920 px wide,
 // side view: x to the right, y down), so every point below can be laid over that picture. The word on the back is traced from the film's end card.
-// Hover: the strap lifts, the heel slides off the shoe and turns its back to us. The shoe is white, and black in dark mode.
+// At rest only the red heel with its strap, its back turned to us. Hover: the shoe slides in and the heel goes on. The shoe is white, and black in dark mode.
 import * as THREE from "three";
 import { BEAT, DISTANCE, deg, frame, frost, lerp, part, random, studioLook } from "../kit.js";
 import WORD from "./pringles-word.json";
@@ -19,7 +19,7 @@ export async function build({ env }) {
   const phys = (o) => new THREE.MeshPhysicalMaterial({ ...o }), add = (to, g, m) => { const o = new THREE.Mesh(g, m); to.add(o); return o; }, both = { side: THREE.DoubleSide };
   const leather = phys({ roughness: 0.46, normalMap: frost(3), clearcoat: 0.12, clearcoatRoughness: 0.5, ...both }), sole = phys({ roughness: 0.62, normalMap: frost(4), ...both }), lining = phys({ roughness: 0.92, ...both }), lace = phys({ roughness: 0.85, ...both }), thread = phys({ roughness: 0.8 }), hole = phys({ roughness: 0.9 }); leather.normalScale.set(0.34, 0.34); sole.normalScale.set(0.12, 0.12);
   const red = phys({ color: "#b8090e", roughness: 0.36, clearcoat: 0.5, clearcoatRoughness: 0.28, ...both }), inside = phys({ color: "#8d0a0e", roughness: 0.6, ...both }), white = phys({ color: "#eef0f4", roughness: 0.45 }), web = phys({ color: "#1b1c1e", roughness: 0.88, normalMap: frost(5), ...both }), steel = phys({ color: "#a9acb1", metalness: 1, roughness: 0.24 }), tyre = phys({ color: "#1a1b1c", roughness: 0.55 }); web.normalScale.set(0.5, 0.5);
-  const dress = () => { const n = night(); leather.color.set(n ? "#1d1e21" : "#b6bbc5"); sole.color.set(n ? "#242529" : "#bcc0c8"); lining.color.set(n ? "#141517" : "#d5d8de"); lace.color.set(n ? "#2b2c30" : "#f2f3f6"); thread.color.set(n ? "#4a4c52" : "#9fa4b0"); hole.color.set(n ? "#0a0a0b" : "#9a9eaa"); web.color.set(n ? "#2a2b2e" : "#1b1c1e"); }; dress();
+  const dress = () => { const n = night(); leather.color.set(n ? "#1d1e21" : "#b6bbc5"); sole.color.set(n ? "#242529" : "#bcc0c8"); lining.color.set(n ? "#141517" : "#d5d8de"); lace.color.set(n ? "#2b2c30" : "#f2f3f6"); thread.color.set(n ? "#4a4c52" : "#9fa4b0"); hole.color.set(n ? "#0a0a0b" : "#9a9eaa"); web.color.set(n ? "#47494f" : "#1b1c1e"); }; dress();
 
   // ---- the upper: one skin between the line where it meets the sole (W) and its open edge (T: lace opening, collar, heel tab)
   const weltY = (x) => 838 - (x - 210) * 0.19, baseY = (x) => 945 - (x - 215) * 0.152 - 22 * Math.max(0, 1 - (x - 205) / 210) ** 2;
@@ -80,10 +80,12 @@ export async function build({ env }) {
   let was = -1; const fasten = (open, up) => { const key = open * 10 + up; if (Math.abs(key - was) < 1e-4) return; was = key; const c = curve(closed.map((p, i) => { const q = Math.sin((Math.PI * i) / (closed.length - 1)); return p.clone().lerp(loose[i], open).add(new THREE.Vector3(0.2 * q * up, 2.3 * q ** 0.7 * up, 0)); })); strap.geometry.dispose(); strap.geometry = band(c, 0.94, 0.06, () => D, 90); const at = 0.27, p = c.getPointAt(at), t = c.getTangentAt(at), s = D.clone().addScaledVector(t, -D.dot(t)).normalize(), n = new THREE.Vector3().crossVectors(t, s); if (n.z * p.z < 0) { n.negate(); s.negate(); } buckle.position.copy(p).addScaledVector(n, 0.03); buckle.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(t, s, n)); }; fasten(0, 0);
 
   const f = frame(scene, all, { frontYaw: -30 }), to = new THREE.Vector3(), dir = new THREE.Vector3();
-  return { scene, photo: { lens: 0.0015, reach: 1.9 }, elevation: 7 * deg, distance: DISTANCE, exposure: 0.92, still: { size: 2.1212, x: -0.0928, y: 0.0133 },
-    pose(s, cam) {
-      const h = s.h, off = part(h, 0.12, 0.92), spin = part(h, 0.42, 1), lift = part(h, 0, 0.3) * (1 - part(h, 0.62, 0.98)); dress(); f.set(s); f.tilt.rotation.z = 0.13 * (1 - 0.5 * h); fasten(part(h, 0.02, 0.8), lift);
-      heel.position.set(5.3 * off, -0.5 * off + 0.12 * Math.sin(s.time * BEAT) * spin, 0); turn.rotation.set(0.05 * s.sy * spin, (-0.42 + 0.35 * s.sx + 0.1 * Math.sin(s.time * BEAT + 1)) * spin, 0.06 * spin); shoe.position.set(-1.6 * off, 0.25 * off, 0); roll.rotation.z = -s.time * BEAT * 2 * spin;
-      f.holder.updateMatrixWorld(true); turn.getWorldPosition(to); const z = h * (s.free ? 0.4 : 1); dir.copy(cam.pos); cam.look.lerp(to, z); cam.pos.lerp(dir.add(to), z); cam.centre = s.free ? 0 : h; cam.wide = lerp(1, s.free ? 1.42 : 0.66, h); cam.shift = [0, s.free ? 0 : 0.04 * h];
+  const SHOE = 2.1212; // the framed square is this many times as high as the whole shoe
+  return { scene, photo: { lens: 0.0015, reach: 1.9 }, elevation: 7 * deg, distance: DISTANCE, exposure: 0.92, still: { size: 1.8522, x: 0.0665, y: 0.1429 },
+    pose(s, cam) { // at rest only the red heel; q = how far it is from the shoe
+      const h = s.h, q = 1 - h, off = part(q, 0.12, 0.92), spin = part(q, 0.42, 1), lift = part(q, 0, 0.3) * (1 - part(q, 0.62, 0.98)); dress(); f.set(s, (0.05 * Math.sin(s.time * BEAT) + 0.12 * s.sx) * h); f.tilt.rotation.z = 0.13 * (1 - 0.5 * q); fasten(part(q, 0.02, 0.8), lift);
+      heel.position.set(5.3 * off, -0.5 * off, 0); turn.rotation.set(0, -0.66 * spin, 0.06 * spin); shoe.position.set(-1.6 * off - 26 * part(q, 0.3, 1.25) ** 1.5, 0.25 * off, 0); shoe.visible = h > 0.002; // the shoe comes in from the left, from outside the picture
+      f.holder.updateMatrixWorld(true); turn.getWorldPosition(to); dir.copy(cam.pos); cam.look.lerp(to, q); cam.pos.lerp(dir.add(to), q);
+      const high = s.free ? 0.56 : s.kind === "hero" ? 0.66 : 0.47; cam.wide = lerp(cam.side / (SHOE * high * cam.view.h), 0.7, q); cam.centre = h; cam.shift = [-0.0928 * high * h, 0.0133 * high * h];
     } };
 }
