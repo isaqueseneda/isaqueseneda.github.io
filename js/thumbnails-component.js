@@ -73,12 +73,13 @@ const projects = [
   },
 
   {
-    href: "ice.html",
-    cssClass: "ice",
-    title: "ROGERS",
-    subtitle: "WE SMUGGLED CANADA'S ICE INTO THE NHL FINALS",
-    tags: ["🏆", "📐 STRAT", "✏️ CREAT"],
-    lab: "ourice",
+    href: "pringheels.html",
+    cssClass: "pringheels",
+    title: "PRINGLES",
+    subtitle: "WE MADE PEOPLE TALLER TO SELL A TALLER CAN",
+    tags: ["📐 STRAT", "✏️ CREAT"],
+    // a sneaker with the red heel strapped on; on hover the heel comes off
+    lab: "pringheels",
   },
 
   {
@@ -104,13 +105,12 @@ const projects = [
   },
   // below is temporary
   {
-    href: "pringheels.html",
-    cssClass: "pringheels",
-    title: "PRINGLES",
-    subtitle: "WE MADE PEOPLE TALLER TO SELL A TALLER CAN",
-    tags: ["📐 STRAT", "✏️ CREAT"],
-    // a sneaker with the red heel strapped on; on hover the heel comes off
-    lab: "pringheels",
+    href: "ice.html",
+    cssClass: "ice",
+    title: "ROGERS",
+    subtitle: "WE SMUGGLED CANADA'S ICE INTO THE NHL FINALS",
+    tags: ["🏆", "📐 STRAT", "✏️ CREAT"],
+    lab: "ourice",
   },
   // {
   //   href: "mysig.html",
