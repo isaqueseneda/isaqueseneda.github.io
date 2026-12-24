@@ -21,7 +21,7 @@ async function phone({ renderer, env, base }, { file, bar, still, focus }) {
   if (bar) { c.drawImage(im, 0, 59 * k, W, (im.height * W) / im.width); c.save(); c.scale(k, k); statusBar(c, "#0f172a"); c.fillStyle = "#0f172a"; c.beginPath(); c.roundRect(393 / 2 - 67, 839, 134, 5, 2.5); c.fill(); c.restore(); } else { const z = Math.max(W / im.width, H / im.height); c.drawImage(im, (W - im.width * z) / 2, 0, im.width * z, im.height * z); }
   ph.screenTexture.needsUpdate = true;
   const phys = (o) => new THREE.MeshPhysicalMaterial({ envMap: envTex, ...o }), glassy = (m, n, r) => { m.normalMap = frost(r); m.normalScale.set(n, n); return m; };
-  Object.assign(ph.materials.coatMat, { envMapIntensity: 0.1, specularIntensity: 0.35, roughness: 0.12 }); Object.assign(bandMat, { roughness: 0.24, envMapIntensity: 1.25 });
+  Object.assign(ph.materials.coatMat, { envMapIntensity: 0.1, specularIntensity: 0.35, roughness: 0.12 }); Object.assign(bandMat, { roughness: 0.2, envMapIntensity: 2 });
   model.traverse((n) => { if (n.isMesh && Array.isArray(n.material)) n.material = [glassy(phys({ color: "#3a3b3f", roughness: 0.45, clearcoat: 0.3, clearcoatRoughness: 0.4, envMapIntensity: 0.6 }), 0.35, 0.05), n.material[1]]; });
   // back: camera plateau with three lenses, flash and sensor; and the Apple mark, polished on the matte glass
   const plate = glassy(phys({ color: "#3c3d41", roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.12, envMapIntensity: 0.8 }), 0.08, 0.05), ring = phys({ color: "#6a6b70", metalness: 1, roughness: 0.22, envMapIntensity: 0.9 }), lens = phys({ color: "#07080b", roughness: 0.06, metalness: 0.2, clearcoat: 1, envMapIntensity: 1.2 }), flash = phys({ color: "#e9e2cf", roughness: 0.4 });
@@ -34,7 +34,7 @@ async function phone({ renderer, env, base }, { file, bar, still, focus }) {
 
   const f = frame(scene, ph.group), lean = f.tilt;
   return {
-    scene, elevation: 6 * deg, distance: DISTANCE, exposure: look.exposure, alive: false, loop: 0, face: true, still,
+    scene, photo: { lens: 0.007, screens: true }, elevation: 6 * deg, distance: DISTANCE, exposure: look.exposure, alive: false, loop: 0, face: true, still,
     pose(s, cam) {
       const h = s.h * f.facing(s); f.set(s); lean.rotation.set(-0.5 * h + s.sy * 0.05 * h, (0.08 + s.sx * 0.1) * h, -0.24 * h);
       cam.pos.lerp(new THREE.Vector3(0.02 + s.sx * 0.08, -0.42, 1.28), h); cam.look.lerp(new THREE.Vector3(focus[0] + s.sx * 0.06, focus[1] + s.sy * 0.05, 0), h); cam.wide = lerp(1, Math.min(2.6, 0.6 / cam.half), h); cam.centre = h;

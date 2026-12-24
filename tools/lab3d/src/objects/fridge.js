@@ -8,11 +8,12 @@ const rr = (s, x, y, w, h, r) => { s.moveTo(x + r, y); s.lineTo(x + w - r, y); s
 const star = (x, cx, cy, r) => { x.beginPath(); for (let i = 0; i < 10; i++) { const q = i % 2 ? r * 0.4 : r, a = (i * Math.PI) / 5; x[i ? "lineTo" : "moveTo"](cx + q * Math.sin(a), cy - q * Math.cos(a)); } x.closePath(); };
 
 export async function build({ env, base, renderer }) {
+  const K = globalThis.PHOTO ? 0.28 : 1; // photo mode adds see-through layers as light does, so they need less
   const scene = new THREE.Scene(), envMap = (scene.environment = env.studio({ key: 7, rim: 9, fill: 2.4, top: 4 })), g = new THREE.Group(), word = await loadImage(base + "images/3d/lab/heineken-word.webp"); await document.fonts.load('700 40px "JetBrains Mono"').catch(() => {});
   scene.add(new THREE.HemisphereLight("#f2f4ff", "#141414", 0.25)); const key = new THREE.DirectionalLight("#fff4ea", 1.2), rim = new THREE.DirectionalLight("#b9f5c4", 1.6); key.position.set(-4, 5, 5); rim.position.set(5, 3, -4); scene.add(key, rim);
   const phys = (o) => new THREE.MeshPhysicalMaterial({ envMap, ...o }), black = phys({ color: "#0c100e", roughness: 0.42, metalness: 0.35, envMapIntensity: 0.7, normalMap: frost(2) }); black.normalScale.set(0.12, 0.12);
   const inner = phys({ color: "#453a6b", roughness: 0.4, envMapIntensity: 0.18 }), gasket = phys({ color: "#070808", roughness: 0.8, envMapIntensity: 0.3 }), glow = (c, k = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), toneMapped: false });
-  const glass = (c, o) => phys({ color: c, roughness: 0.04, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.1 }), add = (to, geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); to.add(o); return o; }, box = (to, w, h, d, m, x, y, z) => add(to, new THREE.BoxGeometry(w, h, d), m, x, y, z);
+  const glass = (c, o) => phys({ color: c, roughness: 0.04, transparent: true, opacity: o * K, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.1 }), add = (to, geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); to.add(o); return o; }, box = (to, w, h, d, m, x, y, z) => add(to, new THREE.BoxGeometry(w, h, d), m, x, y, z);
   const panel = (w, h, hole, depth, bevel = 0.06) => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(w, 0); s.lineTo(w, h); s.lineTo(0, h); s.closePath(); if (hole) s.holes.push(rr(new THREE.Path(), ...hole)); return new THREE.ExtrudeGeometry(s, { depth: depth - 2 * bevel, bevelEnabled: true, bevelSize: bevel, bevelOffset: -bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 20 }).translate(-w / 2, 0, bevel); };
   const print = (w, h, k, draw) => { const t = paint(w * k, h * k, (x) => { x.scale(k, k); draw(x); }); return t; };
 
@@ -42,7 +43,7 @@ export async function build({ env, base, renderer }) {
   { // purple frame of light just inside the side window, and its tinted pane
     const z0 = zf - sw.x, y0 = LIFT + sw.y - 0.35, t = 0.14, x = bw / 2 - 0.42, zm = z0 - sw.w / 2, ym = y0 + sw.h / 2; [[0.1, t, sw.w - 0.5, zm, y0 + sw.h - 0.16], [0.1, t, sw.w - 0.5, zm, y0 + 0.16]].forEach(([a, b, c, z, y]) => box(g, a, b, c, purple, x, y, z)); [z0 - 0.16, z0 - sw.w + 0.16].forEach((z) => box(g, 0.1, sw.h - 0.5, t, purple, x, ym, z));
     const pane = add(g, new THREE.ShapeGeometry(rr(new THREE.Shape(), -sw.w / 2, -sw.h / 2, sw.w, sw.h, 0.7), 16), glass("#9a4dff", 0.2), bw / 2 - 0.14, ym, zm); pane.rotation.y = Math.PI / 2;
-    const halo = add(g, new THREE.PlaneGeometry(sw.w * 1.7, sw.h * 1.7), new THREE.MeshBasicMaterial({ map: puff(), color: "#8a35ff", transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }), bw / 2 + 0.03, ym, zm); halo.rotation.y = Math.PI / 2;
+    const halo = add(g, new THREE.PlaneGeometry(sw.w * 1.7, sw.h * 1.7), new THREE.MeshBasicMaterial({ map: puff(), color: "#8a35ff", transparent: true, opacity: 0.3 * K, blending: THREE.AdditiveBlending, depthWrite: false }), bw / 2 + 0.03, ym, zm); halo.rotation.y = Math.PI / 2;
   }
   // printed lines on the side, as on the real one
   const deco = print(dep, bh, 90, (x) => { x.strokeStyle = "#2fe06a"; x.fillStyle = "#e9efe9"; x.lineWidth = 0.035; const L = (...p) => { x.beginPath(); p.forEach(([a, b], i) => x[i ? "lineTo" : "moveTo"](a, b)); x.stroke(); }; L([1, 0.9], [1, 3.2], [1.5, 3.7], [3.2, 3.7]); L([0.5, 4.5], [0.95, 5], [0.95, 10.6], [0.5, 11.2], [0.5, 12.6]); L([dep - 0.7, 4.4], [dep - 0.35, 4.9], [dep - 0.35, 9.4], [dep - 0.7, 10]); for (let i = 0; i < 9; i++) L([0.35, 12.7 + i * 0.16], [0.95, 12.5 + i * 0.16]); x.fillStyle = "#2fe06a"; x.fillRect(6.4, 4.1, 1.5, 0.12); x.fillStyle = "#e9efe9"; x.font = '700 .22px "JetBrains Mono", monospace'; ["POWERED BY", "ICE COLD BEER"].forEach((s, i) => x.fillText(s, 1.35, 1.3 + i * 0.3)); ["GAME OVER FOR", "HOT PCs AND", "HOT BEERS"].forEach((s, i) => x.fillText(s, 5.6, 2.6 + i * 0.3)); });
@@ -71,13 +72,13 @@ export async function build({ env, base, renderer }) {
   }
   // the way out: from the shelf, through the door, up to the camera
   const mist = Array.from({ length: 10 }, () => { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff(), color: "#e6dcff", transparent: true, opacity: 0, depthWrite: false })); p.userData = { o: rnd(), x: (rnd() - 0.5) * 7, s: 0.8 + rnd() }; g.add(p); return p; });
-  return { scene, elevation: 8 * deg, distance: DISTANCE, paper: true, still: { size: 1.2228, x: 0.017, y: -0.047 },
+  return { scene, photo: { lens: 0.0015, reach: 1.7, toe: 1, focus: () => hero.getWorldPosition(new THREE.Vector3()) }, elevation: 8 * deg, distance: DISTANCE, paper: true, still: { size: 1.2228, x: 0.017, y: -0.047 },
     pose(s, cam) {
       const h = s.h, t = s.time, open = part(h, 0, 0.62), out = part(h, 0.4, 1), up = part(h, 0.34, 0.75); f.set(s, 0.1 * s.sx * h); door.rotation.y = -1.92 * open;
       hero.position.set(from.x + 1.6 * out, from.y + 1.5 * up + 0.16 * Math.sin(t * BEAT) * out, from.z + (s.free ? 11 : 12.5) * out); hero.rotation.set(0.12 * out, r0 + (Math.PI * 2 + 0.66 - r0 + 0.25 * s.sx + 0.12 * Math.sin(t * BEAT + 1)) * out, -0.16 * out); hero.scale.setScalar(tall * lerp(1, 1.25, out));
       hero.glass.away.value = out; f.holder.updateMatrixWorld(true); all.forEach((b) => b.sync(f.pivot));
       fans.forEach((b) => (b.rotation.x = t * BEAT * (12 / 7) * 2)); wheels.forEach((b, i) => (b.rotation.z = -t * BEAT * (i ? 16 / 9 : 12 / 9))); lamps.forEach(([l, i]) => (l.intensity = i * (1 + 0.25 * open)));
-      mist.forEach((p) => { const u = p.userData, a = (t * 0.25 + u.o) % 1; p.position.set(u.x, shelfY + 0.9 - 2.6 * a * a, zf + 0.4 + 4 * a); p.scale.setScalar((2.4 + 4 * a) * u.s); p.material.opacity = 0.16 * open * Math.sin(Math.PI * a); });
+      mist.forEach((p) => { const u = p.userData, a = (t * 0.25 + u.o) % 1; p.position.set(u.x, shelfY + 0.9 - 2.6 * a * a, zf + 0.4 + 4 * a); p.scale.setScalar((2.4 + 4 * a) * u.s); p.material.opacity = 0.16 * K * open * Math.sin(Math.PI * a); });
       if (s.free) { cam.wide = lerp(1, 1.16 * Math.max(1, 0.65 / cam.aspect), h); cam.look.x -= 0.1 * h; cam.pos.x -= 0.1 * h; return; }
       cam.wide = lerp(1, s.kind === "card" ? 1.02 : 0.98, h); const x = -0.4 * h, y = (s.kind === "card" ? 0.08 : 0) * h; cam.look.x += x; cam.pos.x += x; cam.look.y += y; cam.pos.y += y; cam.centre = h; // hardly any zoom: the door opens and the beer comes out
     } };

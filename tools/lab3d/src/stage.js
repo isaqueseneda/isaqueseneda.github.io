@@ -2,6 +2,7 @@
 // so a page with a dozen objects still uses a single graphics context (phones allow only a few).
 import * as THREE from "three";
 import { environments } from "./kit.js";
+let photo = null; export const usePhoto = async () => { photo ||= await import("./photo.js"); photo.keepStudios(); }; // render.js only
 
 const OBJECTS = {
   boringphone: () => import("./objects/boringphone.js"), macbook: () => import("./objects/macbook.js"), mysig: () => import("./objects/iphone.js").then((m) => m.mysig), myhangs: () => import("./objects/iphone.js").then((m) => m.myhangs),
@@ -14,7 +15,7 @@ const mix = THREE.MathUtils.lerp, tmpQ = new THREE.Quaternion(), ONE = new THREE
 export function createStage(base, best = false) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(1); renderer.setClearColor(0, 0); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NeutralToneMapping; renderer.transmissionResolutionScale = best ? 1 : 0.7;
-  const env = environments(renderer), loads = new Map(), objects = new Map(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 60); let W = 0, H = 0;
+  const snap = best && photo ? photo.photographer(renderer) : null, env = environments(renderer), loads = new Map(), objects = new Map(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 60); let W = 0, H = 0;
   renderer.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault());
 
   const pageColour = (el) => { let n = el; while (n) { const b = getComputedStyle(n).backgroundColor; if (b && b !== "transparent" && !/^rgba\(.*, 0\)$/.test(b)) return b; n = n.parentElement; } return "#fff"; };
@@ -31,7 +32,7 @@ export function createStage(base, best = false) {
   function render(o, x, w, h) {
     if (w > W || h > H) { W = Math.max(W, w); H = Math.max(H, h); renderer.setSize(W, H, false); }
     o.scene.background = o.paper ? new THREE.Color(pageColour(x.el)) : null;
-    renderer.toneMappingExposure = o.exposure ?? 1; renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true); renderer.clear(); renderer.render(o.scene, camera);
+    renderer.toneMappingExposure = o.exposure ?? 1; renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setScissorTest(true); renderer.clear(); if (snap && o.photo && !x.quick) snap(o, camera, w, h); else renderer.render(o.scene, camera);
   }
   return {
     renderer, THREE, objects, camera,

@@ -11,6 +11,26 @@ const LID = { z0: 0.3, z1: 8.6, front: { a: 7, b: 3.9, n: 2.5 }, back: { a: 1.5,
 const BASE = { z0: -10.3, z1: -0.3, front: { a: 1.3, b: 1.1, n: 2 }, back: { a: 6.6, b: 4.8, n: 2.4 } };
 const NOTCH = { x: 15.3, y: 44.9 };
 
+const INNER = [
+    [195, 230, 195, 1465], [800, 155, 800, 1700], [295, 500, 295, 668], [395, 500, 395, 668], [505, 235, 505, 553], [600, 335, 600, 668], [697, 335, 697, 668],
+    [200, 335, 345, 335], [500, 335, 800, 335], [510, 445, 800, 445], [245, 495, 500, 495], [395, 553, 800, 553], [200, 580, 390, 580], [195, 668, 800, 668],
+    [195, 232, 345, 232], [505, 232, 800, 232], [635, 200, 800, 200], [635, 160, 635, 232], [245, 235, 245, 490], [350, 235, 350, 490],
+    [200, 1520, 340, 1520], [190, 1590, 330, 1590], [270, 1615, 800, 1615], [270, 1590, 270, 1710], [555, 1620, 555, 1715], [560, 1690, 700, 1690], [420, 1650, 555, 1650], [350, 1615, 350, 1715],
+  ];
+const OUTER = [
+    ...[315, 430, 555, 668, 780, 890, 1025, 1135, 1245, 1355, 1465, 1580].flatMap((y) => [[48, y, 195, y], [800, y, 932, y]]),
+    ...[230, 295, 395, 505, 600, 697, 740].map((x) => [x, 44, x, 157]), ...[230, 295, 350, 420, 555, 625, 700, 745].map((x) => [x, 1718, x, 1806]),
+    [98, 230, 98, 1600], [880, 230, 880, 1600],
+  ];
+/* A normal map of grooves (lines in mm) with the fine grain of the plastic, 10 pixels per mm. */
+function moulded(list) {
+  const w = W * 10, h = H * 10, c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d", { willReadFrequently: true }); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.lineCap = "round";
+  for (const [lw, g] of [[13, 215], [9, 150], [5, 70], [2.4, 30]]) { x.strokeStyle = `rgb(${g},${g},${g})`; x.lineWidth = lw; x.beginPath(); list.forEach(([a, b, d, e]) => { x.moveTo((a + W / 2) * 10, (H / 2 - b) * 10); x.lineTo((d + W / 2) * 10, (H / 2 - e) * 10); }); x.stroke(); }
+  const s = x.getImageData(0, 0, w, h).data, o = x.createImageData(w, h), at = (i, j) => s[(Math.min(h - 1, Math.max(0, j)) * w + Math.min(w - 1, Math.max(0, i))) * 4] / 255; let r = 9;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { r = (r * 16807) % 2147483647; const n1 = (r % 100) / 100 - 0.5; r = (r * 16807) % 2147483647; const nx = (at(i - 2, j) - at(i + 2, j)) * 0.75 + n1 * 0.1, ny = (at(i, j + 2) - at(i, j - 2)) * 0.75 + ((r % 100) / 100 - 0.5) * 0.1, l = Math.hypot(nx, ny, 1), k = (j * w + i) * 4; o.data[k] = (nx / l) * 127 + 128; o.data[k + 1] = (ny / l) * 127 + 128; o.data[k + 2] = 127 / l + 128; o.data[k + 3] = 255; }
+  x.putImageData(o, 0, 0); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.channel = 1; return t;
+}
+
 export function buildPhone(tex) {
   const phone = new THREE.Group(), base = new THREE.Group(), lid = new THREE.Group(), hinge = new THREE.Group();
   hinge.position.set(0, AXIS.y, AXIS.z); lid.position.set(0, -AXIS.y, -AXIS.z);
@@ -24,19 +44,21 @@ export function buildPhone(tex) {
     m.onBeforeCompile = (sh) => { sh.uniforms.seeBlur = { value: blur }; sh.fragmentShader = "uniform float seeBlur;\n" + sh.fragmentShader.replace("#include <transmission_fragment>", THREE.ShaderChunk.transmission_fragment.replace("n, v, material.roughness,", "n, v, seeBlur,")); };
     m.customProgramCacheKey = () => "matte-see-through"; return m;
   };
+  const px = ([a, b, c, d]) => [(a - 488) / 16.5, (925 - b) / 16.5, (c - 488) / 16.5, (925 - d) / 16.5];
+  const inner = INNER.map(px), outer = OUTER.map(px), relief = moulded([...inner, ...outer]); // grooves of the clear shell, as a surface that really bends the light
   const M = {
-    face: plastic(0.5, 0.03, 0.8, 0.45), rim: plastic(0.42, 0.075, 4.2, 1.0), backFace: plastic(0.5, 0.08, 0.8, 0.5),
+    face: plastic(0.36, 0.03, 2.6, 0.7), rim: plastic(0.34, 0.06, 4.2, 1.15), backFace: plastic(0.5, 0.08, 0.8, 0.5),
     veil: ghost({ color: "#d9ddd2", base: 0.13, rim: 0.2, power: 2.2, side: THREE.FrontSide }),
-    haze: ghost({ color: "#fbfbf8", base: 0.03, rim: 0.34, power: 2.6, side: THREE.FrontSide }), wall: ghost({ color: "#8f8e86", base: 0.02, rim: 0.4, power: 2.6 }),
+    haze: ghost({ color: "#efe8d8", base: 0.15, rim: 0.4, power: 1.8, side: THREE.FrontSide }), wall: ghost({ color: "#8f8e86", base: 0.02, rim: 0.4, power: 2.6 }),
     rib: ghost({ color: "#fbfaf4", base: 0.1, rim: 0.3, power: 2 }),
-    crisp: new THREE.MeshBasicMaterial({ color: "#fffefa", transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide }),
-    faint: new THREE.MeshBasicMaterial({ color: "#fffefa", transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide }),
-    shade: new THREE.MeshBasicMaterial({ color: "#3a3a34", transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }),
+    crisp: new THREE.MeshBasicMaterial({ color: "#fffefa", transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }),
+    faint: new THREE.MeshBasicMaterial({ color: "#fffefa", transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }),
+    shade: new THREE.MeshBasicMaterial({ color: "#4a463a", transparent: true, opacity: 0.38, depthWrite: false, side: THREE.DoubleSide }),
     frame: std("#bdbab1", 0.75), frameLight: std("#d9d8d2", 0.6), pad: std("#8b8881", 0.85), foam: std("#a5a29a", 0.9),
     pcbLid: std("#ffffff", 0.42, 0, { map: tex.pcbLid }), pcbBase: std("#ffffff", 0.5, 0, { map: tex.pcbBase }), pcbEdge: std("#0d6e47", 0.6),
-    orange: std("#e8743a", 0.42), flex: std("#ffffff", 0.45, 0, { map: tex.flex }), copper: std("#d69a62", 0.35, 0.85),
+    orange: std("#f08a5c", 0.42), flex: std("#ffffff", 0.45, 0, { map: tex.flex }), copper: std("#d69a62", 0.35, 0.85),
     steel: std("#cfcfca", 0.28, 1), dull: std("#a9a59b", 0.5, 0.75), gold: std("#d9b06a", 0.3, 1), black: std("#121312", 0.45), rubber: std("#23221f", 0.7),
-    glass: std("#0a0b0a", 0.16), silver: std("#d3d3cf", 0.44, 0.34, { roughnessMap: tex.grain, bumpMap: tex.grain, bumpScale: 0.12 }), chrome: std("#d2d2d0", 0.2, 1),
+    glass: std("#0a0b0a", 0.16), silver: std("#e4e4e1", 0.44, 0.3, { roughnessMap: tex.grain, bumpMap: tex.grain, bumpScale: 0.12 }), chrome: std("#d2d2d0", 0.2, 1),
     groove: std("#6f706b", 0.6, 0.3), lens: std("#07080c", 0.05), white: std("#f1f0ea", 0.55),
   };
   const mesh = (parent, geo, mat, { cast = true, receive = true, order = 0 } = {}) => {
@@ -65,6 +87,8 @@ export function buildPhone(tex) {
   const body = (parent, spec, notch, warp, [faceMat, backMat], veil) => {
     const f = { ...spec.front }, b = { ...spec.back };
     const geo = loft(bodyRings(spec.z0, spec.z1, b, f, 14), (i) => outline(W, H, R, i, notch), warp);
+    { const p = geo.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / W + 0.5; uv[i * 2 + 1] = p.getY(i) / H + 0.5; } geo.setAttribute("uv1", new THREE.BufferAttribute(uv, 2)); }
+    for (const m of [M.rim, M.face]) { m.normalMap = relief; m.normalScale.set(2.4, 2.4); }
     mesh(parent, geo, [M.rim, faceMat, backMat], see);
     mesh(parent, geo.clone(), veil ? [M.haze, M.haze, M.veil] : M.haze, { ...see, order: 2 });
     const t = 1.3, fi = { ...f, a: Math.max(f.a - 0.6, 0.8), b: Math.max(f.b - 0.5, 0.7) }, bi = { ...b, a: Math.max(b.a - 0.6, 0.8), b: Math.max(b.b - 0.5, 0.7) };
@@ -142,22 +166,10 @@ export function buildPhone(tex) {
   });
 
   // ribs moulded inside the cover (from the board: about one every 6.5 mm)
-  const px = ([a, b, c, d]) => [(a - 488) / 16.5, (925 - b) / 16.5, (c - 488) / 16.5, (925 - d) / 16.5];
-  const inner = [
-    [195, 230, 195, 1465], [800, 155, 800, 1700], [295, 500, 295, 668], [395, 500, 395, 668], [505, 235, 505, 553], [600, 335, 600, 668], [697, 335, 697, 668],
-    [200, 335, 345, 335], [500, 335, 800, 335], [510, 445, 800, 445], [245, 495, 500, 495], [395, 553, 800, 553], [200, 580, 390, 580], [195, 668, 800, 668],
-    [195, 232, 345, 232], [505, 232, 800, 232], [635, 200, 800, 200], [635, 160, 635, 232], [245, 235, 245, 490], [350, 235, 350, 490],
-    [200, 1520, 340, 1520], [190, 1590, 330, 1590], [270, 1615, 800, 1615], [270, 1590, 270, 1710], [555, 1620, 555, 1715], [560, 1690, 700, 1690], [420, 1650, 555, 1650], [350, 1615, 350, 1715],
-  ].map(px);
-  const outer = [
-    ...[315, 430, 555, 668, 780, 890, 1025, 1135, 1245, 1355, 1465, 1580].flatMap((y) => [[48, y, 195, y], [800, y, 932, y]]),
-    ...[230, 295, 395, 505, 600, 697, 740].map((x) => [x, 44, x, 157]), ...[230, 295, 350, 420, 555, 625, 700, 745].map((x) => [x, 1718, x, 1806]),
-    [98, 230, 98, 1600], [880, 230, 880, 1600],
-  ].map(px);
   mesh(lid, lines([...inner, ...outer], 0.3, lidIn(1.3), 1.5), M.rib, { ...see, order: 3 });
   mesh(lid, lines(inner, 0.13, lidOut), M.crisp, { ...see, order: 3 });
   mesh(lid, lines(outer, 0.13, lidOut), M.faint, { ...see, order: 3 });
-  mesh(lid, lines(inner.map(([a, b, c, d]) => [a + 0.13, b - 0.13, c + 0.13, d - 0.13]), 0.1, lidOut), M.shade, { ...see, order: 3 });
+  mesh(lid, lines([...inner, ...outer].map(([a, b, c, d]) => [a + 0.13, b - 0.13, c + 0.13, d - 0.13]), 0.1, lidOut), M.shade, { ...see, order: 3 });
   // zigzag pattern above and below the screen
   const zig = (x0, x1, y0, y1, n) => { const s = [], w = (x1 - x0) / n; for (let i = 0; i < n; i++) { const a = x0 + i * w; s.push([a, y0, a + w / 2, y1], [a + w / 2, y1, a + w, y0], [a, y1, a + w / 2, y0], [a + w / 2, y0, a + w, y1]); } return s; };
   mesh(lid, lines([...zig(-13.5, 13.5, 18, 34, 5), ...zig(-14, 14, -40, -33.4, 5)], 0.1, lidOut), M.faint, { ...see, order: 3 });
@@ -259,6 +271,8 @@ export function buildPhone(tex) {
     const g = poly(inside([[-19.6, -41.6], [-12, -41.6], [-9.6, -44], [4.5, -44], [7, -41.4], [13.5, -41.4], [16.6, -40.6], [24.6, -39.9], [24.4, -44.5], [21, -50.4], [17, -52.4], [-14.5, -52.4], [-19.6, -49.5]]), -7.35, -7.2), u = g.attributes.uv, p = g.attributes.position;
     for (let i = 0; i < p.count; i++) u.setXY(i, 1 - (p.getX(i) + 20) / 45, (p.getY(i) + 52.6) / 13); mesh(base, g, M.flex);
   }
+  // orange blocks along both sides, seen through the clear wall
+  [[31, 17], [12, 17], [-6.5, 16], [-20, 7]].forEach(([y, h]) => [-1, 1].forEach((s) => mesh(base, slab(1.1, h, 0.3, -8.2, -1.5, 0.12, s * 25.75, y), M.orange)));
   // orange flex at the hinge end and down both sides
   mesh(base, poly(inside([[25.6, 50.4], [19.4, 50.6], [18.6, 47.4], [21.4, 45.2], [21, 42.6], [17.6, 42.4], [17.6, 32.8], [22.6, 32.8], [23.2, 42], [25.8, 45]]), -7.0, -6.86), M.orange);
   mesh(base, poly(inside([[-8, 42.6], [-14.2, 44.6], [-19, 50.4], [-25, 48.6], [-25.6, 38], [-23.6, 33.4], [-19.4, 33.8], [-19.2, 38.4], [-8, 38.6]]), -7.0, -6.86), M.orange);

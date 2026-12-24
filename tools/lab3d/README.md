@@ -20,6 +20,10 @@ A clip is one file: opening (1.8 s), a loop, closing (1.8 s). Idle movement must
 
 `src/objects/bottle.js` traces light through the glass itself. `src/objects/shieldfont.js` bends its front sheet with the curl of the ShieldFont Blender scene; the numbers were fitted to `images/shieldfont-thumb.jpg`, so change them together. It has two sets of clips and stills: a white sheet for light mode and see-through glass for dark mode (`shieldfont-dark`; render, encode and stills take that name). The player picks by the `dark-mode` class. Its text is drawn by `shieldfont-textures.py`, laid out like the film. The ice in `ourice.js` is path traced: `blender/ice.py` (about 12 minutes), then `blender/pack.py`. The MEGA TABLE class on the laptop is `images/3d/lab/megatable-class.webp` (a capture of the live site) with 40 pictures of the lesson video in `megatable-lesson.webp`.
 
+`src/photo.js` is "photo mode", for the laptop, iPhones, iPad, fridge and Boring Phone (objects with a `photo` setting): each frame is drawn 32 times, each time lit by one light taken from the studio, with real shadows and a slightly moved lens, then averaged. Clips and stills only; the 3D mode in the browser uses the normal, fast drawing. `NOPHOTO=1` switches it off for a quick look. All of these together take about 45 minutes.
+
+The laptop has light and dark clips too (`macbook-dark`): the MEGA TABLE pages are `megatable-screen(-dark).webp` and `megatable-class(-dark).webp`, captured from the live site at 1223 and 1280 px wide.
+
 Two halves of the clips can render side by side if each has its own `LAB_WORK`.
 
 `measure.mjs` tests speed, hovering, touch, two fingers, 3D mode and the About page in a hidden Chrome. `slim.mjs` shrinks original models into `images/3d/lab/*.glb`; the originals are too heavy for this repo and are kept outside it.
