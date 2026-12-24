@@ -618,6 +618,25 @@ html.dark-mode .lab-still.only-light {
   background-color: #d2d2d2;
 }
 
+.thumb.pringheels {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  /* a sneaker with the red Pringles heel; 3D: js/lab3d */
+  background-image: url("../images/3d/pringheels-still.webp");
+  background-size: auto 47%;
+  background-position: 50% 50%;
+  background-repeat: no-repeat;
+  --spin-h: 47%;
+  color: #000;
+  text-decoration: none;
+}
+
+.thumb.pringheels:hover {
+  background-color: #d2d2d2;
+}
+
 .thumb.bleimag {
   display: -webkit-box;
   display: -webkit-flex;
@@ -1774,11 +1793,7 @@ html.dark-mode .lab-still.only-light {
 }
 
 .projectbar100.cover.pringheelscover {
-  background-color: #FFC107;
-  background-image: url("../images/pringheels-2.jpg");
-  background-position: 50% 50%;
-  background-size: cover;
-  background-repeat: no-repeat;
+  background-color: #d2d2d2;
 }
 
 .projectbar100.cover.tshcover {

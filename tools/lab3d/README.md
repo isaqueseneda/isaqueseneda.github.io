@@ -22,6 +22,8 @@ A clip is one file: opening (1.8 s), a loop, closing (1.8 s). Idle movement must
 
 `src/photo.js` is "photo mode", for the laptop, iPhones, iPad, fridge and Boring Phone (objects with a `photo` setting): each frame is drawn 32 times, each time lit by one light taken from the studio, with real shadows and a slightly moved lens, then averaged. Clips and stills only; the 3D mode in the browser uses the normal, fast drawing. `NOPHOTO=1` switches it off for a quick look. All of these together take about 45 minutes.
 
+`src/objects/pringheels.js` is the sneaker with the red Pringles heel, built by hand from the turning shot in `videos/pringheels.mp4` (its points are pixels of that shot); white shoe in light mode, black in dark mode (`pringheels-dark`). The word on the back (`pringles-word.json`) is traced from the film's end card.
+
 The laptop has light and dark clips too (`macbook-dark`): the MEGA TABLE pages are `megatable-screen(-dark).webp` and `megatable-class(-dark).webp`, captured from the live site at 1223 and 1280 px wide.
 
 Two halves of the clips can render side by side if each has its own `LAB_WORK`.

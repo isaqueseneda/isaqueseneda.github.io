@@ -18,10 +18,10 @@ function getCurrentPage() {
 }
 
 // The 3D objects (js/lab3d, source in tools/lab3d). lab: the object's name; the still picture holds its place until the 3D is ready.
-const THEMED = ["shieldfont", "macbook"]; // these have a second picture and clip for dark mode
+const THEMED = ["shieldfont", "macbook", "pringheels"]; // these have a second picture and clip for dark mode
 const STILLS = { shieldfont: "shieldfont",
   boringphone: "boringphone", macbook: "macbook-megatable", mysig: "iphone-mysig", ourice: "ourice", barxp: "barxp",
-  fridge: "heineken-fridge", feedpeek: "ipad-feedpeek", winepopper: "winepopper", fitting: "erasmus-fitting", vibe: "vibe-os", guapore: "guapore",
+  fridge: "heineken-fridge", feedpeek: "ipad-feedpeek", winepopper: "winepopper", fitting: "erasmus-fitting", vibe: "vibe-os", guapore: "guapore", pringheels: "pringheels",
 };
 
 // Data object for projects with CSS classes
@@ -104,14 +104,13 @@ const projects = [
   },
   // below is temporary
   {
-    href: "feed-peek.html",
-    cssClass: "blei",
-    title: "UNITED NATIONS",
-    // subtitle: "DONATE YOUR ALGORITHM AGAINST STEREOTYPES",
-    subtitle: "WE TURNED PERSONAL DATA INTO ACTIVISM CURRENCY",
-    tags: ["🏆", "📐 STRAT", "✏️ CREAT", "📟 #####"],
-    // Feed Peek on an iPad Pro model (CC BY, credited in the footer): front, then its back, on hover
-    lab: "feedpeek",
+    href: "pringheels.html",
+    cssClass: "pringheels",
+    title: "PRINGLES",
+    subtitle: "WE MADE PEOPLE 2.5CM TALLER TO SELL A TALLER CAN",
+    tags: ["📐 STRAT", "✏️ CREAT"],
+    // a sneaker with the red heel strapped on; on hover the heel comes off
+    lab: "pringheels",
   },
   // {
   //   href: "mysig.html",
@@ -314,5 +313,5 @@ document.addEventListener("DOMContentLoaded", () => {
   const placeholder = document.querySelector(".thumbnails-placeholder");
   if (placeholder) placeholder.innerHTML = renderTheSection();
   // plays the pre-rendered clips on hover; the 3D engine itself loads only on a click or drag on a project page
-  if (document.querySelector("[data-lab]")) import("./lab3d/clips.js?v=444f1c12").catch((e) => console.warn("3D", e));
+  if (document.querySelector("[data-lab]")) import("./lab3d/clips.js?v=6338dd68").catch((e) => console.warn("3D", e));
 });
