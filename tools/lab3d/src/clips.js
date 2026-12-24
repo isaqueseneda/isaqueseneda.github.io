@@ -9,9 +9,10 @@ const START = 1.8, media = (q) => window.matchMedia(q), calm = media("(prefers-r
 const saver = () => !!(navigator.connection && navigator.connection.saveData), base = new URL("../../", import.meta.url).href;
 const safari = /apple/i.test(navigator.vendor || ""), ext = safari ? "mov" : "webm"; // Safari and all iPhone browsers want HEVC for transparent video, the others VP9
 // What an opened object still does to suit the width of its card (w and h: card and clip, in pixels). render.mjs draws for the narrowest, 333 px.
+const toEdge = (w, h, e, c, top) => `translateY(${Math.max(0, e.clientHeight - top - h)}px)`; // on phones the project page is taller than the clip: down to the bottom edge
 const FIT = {
   shieldfont: (w, h, e, c, top) => { const { x, y, s } = room(w, h, c, top, e.clientHeight); return `translate(${x}px, ${y}px) scale(${s})`; }, // room for the lines YOU READ and AI READS (lines.js)
-  boringphone: (w, h, e, c, top) => `translateY(${Math.max(0, e.clientHeight - top - h)}px)`, // on phones the project page is taller than the clip: down to the bottom edge
+  boringphone: toEdge, barstamp: toEdge, barbadge: toEdge,
   guapore: (w, h) => `translate(${0.03 * h + Math.max(0, w - 340) * 0.08}px, ${-0.08 * h}px) scale(${Math.min(1.2, Math.max(1, (w - 30) / (0.8 * h)))})`, // a little to the right, and closer where there is room
   feedpeek: (w, h, e) => (e.querySelector(".thumbtagcontainer")?.offsetHeight > 70 ? `translateY(${-0.115 * h}px)` : `translateY(${-0.035 * h}px) scale(1.09)`), // two rows of tags: the port stays above them. Elsewhere its top edge stays out of the title
 };
@@ -39,7 +40,7 @@ class Clip {
   place() { // the object in the clip goes exactly over the object in the still picture
     const e = this.el, c = this.c, o = e.getBoundingClientRect(), b = this.still.getBoundingClientRect(), z = o.width / (e.offsetWidth || o.width) || 1, sh = Math.min(b.height / z, ((b.width / z) * (this.still.naturalHeight || 1)) / (this.still.naturalWidth || 1)), h = sh / c.k, w = (h * c.w) / c.h;
     const x = (b.left + b.width / 2 - o.left) / z - e.clientLeft - w / 2, y = (b.top + b.height / 2 - o.top) / z - e.clientTop - h * c.cy; e.style.setProperty("--lab-m", Math.max(0, -y) + "px");
-    if (FIT[this.name] && (this.kind === "card" || (["shieldfont", "boringphone"].includes(this.name) && this.kind === "hero"))) e.style.setProperty("--lab-fit", FIT[this.name](e.offsetWidth, h, e, c, y));
+    if (FIT[this.name] && (this.kind === "card" || (["shieldfont", "boringphone", "barstamp", "barbadge"].includes(this.name) && this.kind === "hero"))) e.style.setProperty("--lab-fit", FIT[this.name](e.offsetWidth, h, e, c, y));
     if (this.name === "shieldfont" && this.kind !== "mini") lines(e, x + w / 2, y, h, c, this.kind);
     for (const v of [this.a, this.b]) if (v) Object.assign(v.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
   }

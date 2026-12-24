@@ -6,7 +6,7 @@ let photo = null; export const usePhoto = async () => { photo ||= await import("
 
 const OBJECTS = {
   boringphone: () => import("./objects/quicksnake.js"), macbook: () => import("./objects/macbook.js"), mysig: () => import("./objects/iphone.js").then((m) => m.mysig), myhangs: () => import("./objects/iphone.js").then((m) => m.myhangs),
-  ourice: () => import("./objects/ourice.js"), barxp: () => import("./objects/barxp.js"), fridge: () => import("./objects/fridge.js"), feedpeek: () => import("./objects/ipad.js"),
+  ourice: () => import("./objects/ourice.js"), barstamp: () => import("./objects/barcv.js").then((m) => m.stamp), barbadge: () => import("./objects/barcv.js").then((m) => m.badge), fridge: () => import("./objects/fridge.js"), feedpeek: () => import("./objects/ipad.js"),
   winepopper: () => import("./objects/winepopper.js"), fitting: () => import("./objects/fitting.js"), vibe: () => import("./objects/vibe.js"), shieldfont: () => import("./objects/shieldfont.js"), guapore: () => import("./objects/guapore.js"), pringheels: () => import("./objects/pringheels.js"),
 };
 const FOV = 24, HALF = Math.tan((FOV * Math.PI) / 360), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);

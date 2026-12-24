@@ -563,8 +563,12 @@ html.dark-mode .lab-still.only-light {
   --cv-h: 44px;
 }
 
-.cv-thumb[data-lab="barxp"] {
+.cv-thumb[data-lab="barbadge"] {
   --cv-h: 44px;
+}
+
+.cv-thumb[data-lab="barstamp"] {
+  --cv-h: 48px;
 }
 
 .cv-thumb[data-lab="guapore"] {
@@ -727,8 +731,8 @@ html.dark-mode .lab-still.only-light {
   display: -webkit-flex;
   display: -ms-flexbox;
   display: flex;
-  /* Bar Experience badge, the real artwork cut out and given depth; 3D: js/lab3d */
-  background-image: url("../images/3d/barxp-still.webp");
+  /* Bar Experience, stamped onto a CV: the stamp or the badge; 3D: js/lab3d */
+  background-image: url("../images/3d/barbadge-still.webp");
   background-size: auto 54%;
   background-repeat: no-repeat;
   --spin-h: 54%;

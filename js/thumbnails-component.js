@@ -18,9 +18,11 @@ function getCurrentPage() {
 }
 
 // The 3D objects (js/lab3d, source in tools/lab3d). lab: the object's name; the still picture holds its place until the 3D is ready.
-const THEMED = ["shieldfont", "macbook", "pringheels"]; // these have a second picture and clip for dark mode
+// Bar Experience has two versions, a desk stamp and the badge itself: every page load picks one (barxp.html and about.html do it first, in the page).
+window.BAR_XP ||= Math.random() < 0.5 ? "barstamp" : "barbadge";
+const THEMED = ["shieldfont", "macbook", "pringheels", "barstamp", "barbadge"]; // these have a second picture and clip for dark mode
 const STILLS = { shieldfont: "shieldfont",
-  boringphone: "boringphone", macbook: "macbook-megatable", mysig: "iphone-mysig", ourice: "ourice", barxp: "barxp",
+  boringphone: "boringphone", macbook: "macbook-megatable", mysig: "iphone-mysig", ourice: "ourice", barstamp: "barstamp", barbadge: "barbadge",
   fridge: "heineken-fridge", feedpeek: "ipad-feedpeek", winepopper: "winepopper", fitting: "erasmus-fitting", vibe: "vibe-os", guapore: "guapore", pringheels: "pringheels",
 };
 
@@ -88,7 +90,7 @@ const projects = [
     // subtitle: "MAKE BARTENDING A SEXY CAREER CHOICE",
     subtitle: "WE REBRANDED BARTENDING AS A SEXY CAREER CHOICE",
     tags: ["🏆", "📐 STRAT", "✏️ CREAT"],
-    lab: "barxp",
+    lab: window.BAR_XP,
   },
 
   // below is temporary
@@ -313,5 +315,5 @@ document.addEventListener("DOMContentLoaded", () => {
   const placeholder = document.querySelector(".thumbnails-placeholder");
   if (placeholder) placeholder.innerHTML = renderTheSection();
   // plays the pre-rendered clips on hover; the 3D engine itself loads only on a click or drag on a project page
-  if (document.querySelector("[data-lab]")) import("./lab3d/clips.js?v=4697559f").catch((e) => console.warn("3D", e));
+  if (document.querySelector("[data-lab]")) import("./lab3d/clips.js?v=7a303d9e").catch((e) => console.warn("3D", e));
 });

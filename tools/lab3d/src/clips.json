@@ -131,35 +131,6 @@
    "loop": 0
   }
  },
- "barxp": {
-  "card": {
-   "file": "barxp-card",
-   "v": "3504dba2",
-   "k": 0.54,
-   "cy": 0.5,
-   "w": 1200,
-   "h": 800,
-   "loop": 4
-  },
-  "mini": {
-   "file": "barxp-mini",
-   "v": "0673f9c8",
-   "k": 0.9167,
-   "cy": 0.5,
-   "w": 392,
-   "h": 192,
-   "loop": 4
-  },
-  "hero": {
-   "file": "barxp-hero",
-   "v": "3678b8c8",
-   "k": 0.715,
-   "cy": 0.5,
-   "w": 1890,
-   "h": 1080,
-   "loop": 4
-  }
- },
  "ourice": {
   "card": {
    "file": "ourice-card",
@@ -450,6 +421,118 @@
    "cy": 0.5,
    "w": 2538,
    "h": 1080,
+   "loop": 4
+  }
+ },
+ "barstamp": {
+  "card": {
+   "file": "barstamp-card",
+   "v": "dedac71a",
+   "k": 0.54,
+   "cy": 0.5,
+   "w": 1760,
+   "h": 800,
+   "loop": 4
+  },
+  "cardDark": {
+   "file": "barstamp-dark-card",
+   "v": "8ea386a6",
+   "k": 0.54,
+   "cy": 0.5,
+   "w": 1760,
+   "h": 800,
+   "loop": 4
+  },
+  "heroDark": {
+   "file": "barstamp-dark-hero",
+   "v": "9dad85dc",
+   "k": 0.715,
+   "cy": 0.5,
+   "w": 2538,
+   "h": 1080,
+   "loop": 4
+  },
+  "miniDark": {
+   "file": "barstamp-dark-mini",
+   "v": "4b1905eb",
+   "k": 1,
+   "cy": 0.5,
+   "w": 392,
+   "h": 192,
+   "loop": 4
+  },
+  "hero": {
+   "file": "barstamp-hero",
+   "v": "30bf7bcd",
+   "k": 0.715,
+   "cy": 0.5,
+   "w": 2538,
+   "h": 1080,
+   "loop": 4
+  },
+  "mini": {
+   "file": "barstamp-mini",
+   "v": "96fbab60",
+   "k": 1,
+   "cy": 0.5,
+   "w": 392,
+   "h": 192,
+   "loop": 4
+  }
+ },
+ "barbadge": {
+  "card": {
+   "file": "barbadge-card",
+   "v": "13212d70",
+   "k": 0.54,
+   "cy": 0.5,
+   "w": 1760,
+   "h": 800,
+   "loop": 4
+  },
+  "cardDark": {
+   "file": "barbadge-dark-card",
+   "v": "faf57567",
+   "k": 0.54,
+   "cy": 0.5,
+   "w": 1760,
+   "h": 800,
+   "loop": 4
+  },
+  "heroDark": {
+   "file": "barbadge-dark-hero",
+   "v": "18e5963d",
+   "k": 0.715,
+   "cy": 0.5,
+   "w": 2538,
+   "h": 1080,
+   "loop": 4
+  },
+  "miniDark": {
+   "file": "barbadge-dark-mini",
+   "v": "e57e74eb",
+   "k": 0.9167,
+   "cy": 0.5,
+   "w": 392,
+   "h": 192,
+   "loop": 4
+  },
+  "hero": {
+   "file": "barbadge-hero",
+   "v": "e4994a04",
+   "k": 0.715,
+   "cy": 0.5,
+   "w": 2538,
+   "h": 1080,
+   "loop": 4
+  },
+  "mini": {
+   "file": "barbadge-mini",
+   "v": "23257fe9",
+   "k": 0.9167,
+   "cy": 0.5,
+   "w": 392,
+   "h": 192,
    "loop": 4
   }
  }
