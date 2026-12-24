@@ -4,13 +4,13 @@
 //
 //   a clip = opening (START), a loop that repeats while pointed at, closing (OUT); all in one file with a transparent background
 //   touch  = the card in the middle of the screen plays by itself
-import CLIPS from "./clips.json"; import { drag } from "./drag.js";
+import CLIPS from "./clips.json"; import { drag } from "./drag.js"; import { lines, room } from "./lines.js";
 const START = 1.8, media = (q) => window.matchMedia(q), calm = media("(prefers-reduced-motion: reduce)"), mouse = media("(hover: hover) and (pointer: fine)");
 const saver = () => !!(navigator.connection && navigator.connection.saveData), base = new URL("../../", import.meta.url).href;
 const safari = /apple/i.test(navigator.vendor || ""), ext = safari ? "mov" : "webm"; // Safari and all iPhone browsers want HEVC for transparent video, the others VP9
 // What an opened object still does to suit the width of its card (w and h: card and clip, in pixels). render.mjs draws for the narrowest, 333 px.
 const FIT = {
-  shieldfont: (w, h) => `translateX(${Math.max(0, w / 2 - 32 - 0.34 * h)}px)`, // the same free space on the right at every width
+  shieldfont: (w, h, e, c, top) => { const { x, y, s } = room(w, h, c, top, e.clientHeight); return `translate(${x}px, ${y}px) scale(${s})`; }, // room for the lines YOU READ and AI READS (lines.js)
   guapore: (w, h) => `translate(${0.03 * h + Math.max(0, w - 340) * 0.08}px, ${-0.08 * h}px) scale(${Math.min(1.2, Math.max(1, (w - 30) / (0.8 * h)))})`, // a little to the right, and closer where there is room
   feedpeek: (w, h, e) => (e.querySelector(".thumbtagcontainer")?.offsetHeight > 70 ? `translateY(${-0.115 * h}px)` : `translateY(${-0.035 * h}px) scale(1.09)`), // two rows of tags: the port stays above them. Elsewhere its top edge stays out of the title
 };
@@ -38,7 +38,8 @@ class Clip {
   place() { // the object in the clip goes exactly over the object in the still picture
     const e = this.el, c = this.c, o = e.getBoundingClientRect(), b = this.still.getBoundingClientRect(), z = o.width / (e.offsetWidth || o.width) || 1, sh = Math.min(b.height / z, ((b.width / z) * (this.still.naturalHeight || 1)) / (this.still.naturalWidth || 1)), h = sh / c.k, w = (h * c.w) / c.h;
     const x = (b.left + b.width / 2 - o.left) / z - e.clientLeft - w / 2, y = (b.top + b.height / 2 - o.top) / z - e.clientTop - h * c.cy; e.style.setProperty("--lab-m", Math.max(0, -y) + "px");
-    if (FIT[this.name] && this.kind === "card") e.style.setProperty("--lab-fit", FIT[this.name](e.offsetWidth, h, e));
+    if (FIT[this.name] && (this.kind === "card" || (this.name === "shieldfont" && this.kind === "hero"))) e.style.setProperty("--lab-fit", FIT[this.name](e.offsetWidth, h, e, c, y));
+    if (this.name === "shieldfont" && this.kind !== "mini") lines(e, x + w / 2, y, h, c, this.kind);
     for (const v of [this.a, this.b]) if (v) Object.assign(v.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
   }
   play(on) { if (this.off) return; this.want = on && !calm.matches; if (this.want) this.run(); else this.stop(); }
@@ -74,7 +75,7 @@ class Clip {
     }; this.raf = requestAnimationFrame(f);
   }
   rest() { this.phase = "still"; this.el.classList.remove("lab-live", "lab-on"); for (const v of [this.a, this.b]) if (v) { v.pause(); v.style.opacity = 0; } if (this.a) this.a.currentTime = 0; if (this.want) this.run(); }
-  drop() { cancelAnimationFrame(this.raf); for (const v of [this.a, this.b]) if (v) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } this.ghost?.remove(); this.a = this.b = null; this.phase = "still"; this.el.classList.remove("lab-live", "lab-on"); }
+  drop() { cancelAnimationFrame(this.raf); this.el.querySelector(".lab-lines")?.remove(); for (const v of [this.a, this.b]) if (v) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } this.ghost?.remove(); this.a = this.b = null; this.phase = "still"; this.el.classList.remove("lab-live", "lab-on"); }
 }
 
 /* 3D mode on a project page: a click or a sideways drag loads it. The click also does what the object does (open, pour, spin). */

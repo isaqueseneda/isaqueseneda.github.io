@@ -251,11 +251,13 @@ img {
 }
 
 /* While opened, a clip may shift or grow a little to suit the width of its card (clips.js sets --lab-fit). */
-.thumb .lab-clip {
+.thumb .lab-clip,
+.shieldfontcover .lab-clip {
   transition: transform 1.2s cubic-bezier(0.35, 0.1, 0.2, 1);
 }
 
-.thumb.lab-on .lab-clip {
+.thumb.lab-on .lab-clip,
+.shieldfontcover.lab-on .lab-clip {
   transform: var(--lab-fit, none);
 }
 
@@ -265,6 +267,54 @@ img {
 
 .cv-thumb[data-lab="shieldfont"] {
   --cv-h: 46px;
+}
+
+/* ShieldFont, opened: the film's dashed lines YOU READ and AI READS (tools/lab3d/src/lines.js), drawn in once the sheet has peeled. */
+.lab-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s linear;
+}
+
+.lab-lines .w {
+  fill: currentColor;
+}
+
+.lab-lines .l {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+
+.lab-lines .on-card {
+  stroke: #eee;
+}
+
+.lab-lines .m {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 8;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.lab-on .lab-lines {
+  opacity: 1;
+  transition: opacity 0.25s linear 0.65s;
+}
+
+.lab-on .lab-lines .m {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.5s ease-out 0.75s;
+}
+
+.lab-3d .lab-lines {
+  display: none;
 }
 
 .thumb.evolutionary {
