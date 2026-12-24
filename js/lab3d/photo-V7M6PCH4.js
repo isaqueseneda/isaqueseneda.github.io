@@ -1,5 +1,5 @@
 /* source: tools/lab3d (three.js r188, MIT) */
-import{Da as Y,Ja as I,K as Q,O as F,T as U,U as K,Wa as J,Za as Z,_a as $,e as W,ea as X,g as j,h as V,hb as ee,k as A,kb as te,w as N,x as G}from"./chunk-M4PXYSK3.js";import"./chunk-FPFCXQ5V.js";var ne=32,c=40,T=()=>new Q;function re(){let e=te.prototype,r=e.fromScene;if(e.kept)return;e.kept=!0,e.fromScene=function(u,...h){let g=r.call(this,u,...h);return g.texture.userData.studio=u,g};let l=ee,p=(u,h,g)=>{if(!l[u].includes(h))throw new Error("three.js changed: "+u);l[u]=l[u].replace(h,g)};p("lights_fragment_maps","irradiance += getIBLIrradiance( geometryNormal );",`
+import{Ga as Y,K as Q,Ma as I,O as F,T as U,U as K,Za as J,ab as Z,bb as $,e as W,ea as X,g as j,h as V,k as A,kb as ee,nb as te,w as N,x as G}from"./chunk-E4H3H4CL.js";import"./chunk-FPFCXQ5V.js";var ne=32,c=40,T=()=>new Q;function re(){let e=te.prototype,r=e.fromScene;if(e.kept)return;e.kept=!0,e.fromScene=function(u,...h){let g=r.call(this,u,...h);return g.texture.userData.studio=u,g};let l=ee,p=(u,h,g)=>{if(!l[u].includes(h))throw new Error("three.js changed: "+u);l[u]=l[u].replace(h,g)};p("lights_fragment_maps","irradiance += getIBLIrradiance( geometryNormal );",`
 #ifdef PHOTO
 irradiance += getIBLIrradiance( geometryNormal ) * 0.14;
 #else

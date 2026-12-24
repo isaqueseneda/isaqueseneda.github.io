@@ -250,33 +250,30 @@
  "fitting": {
   "card": {
    "file": "fitting-card",
-   "v": "66136298",
+   "v": "798f29b7",
    "k": 0.66,
    "cy": 0.5,
    "w": 1200,
    "h": 800,
-   "loop": 1,
-   "finish": true
+   "loop": 4
   },
   "mini": {
    "file": "fitting-mini",
-   "v": "063c0933",
+   "v": "0439d50a",
    "k": 1,
    "cy": 0.5,
    "w": 392,
    "h": 200,
-   "loop": 1,
-   "finish": true
+   "loop": 4
   },
   "hero": {
    "file": "fitting-hero",
-   "v": "e1702661",
+   "v": "13ff3c91",
    "k": 0.797,
    "cy": 0.5,
    "w": 1890,
    "h": 1080,
-   "loop": 1,
-   "finish": true
+   "loop": 4
   }
  },
  "vibe": {
