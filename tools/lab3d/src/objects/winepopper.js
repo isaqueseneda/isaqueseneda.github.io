@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { DISTANCE, deg, frame, frost, grain, lathe, lerp, loadImage, paint, puff, random, studioLook, texture } from "../kit.js";
 export async function build({ env, base }) {
   const scene = new THREE.Scene(), look = studioLook(scene, env), envMap = scene.environment, g = new THREE.Group(), Y0 = 640, add = (geo, m, to = g) => { const o = new THREE.Mesh(geo, m); to.add(o); return o; };
-  const gold = new THREE.MeshPhysicalMaterial({ color: "#d99a50", metalness: 0.92, roughness: 0.52, roughnessMap: grain(), normalMap: frost(9), envMap, envMapIntensity: 1.15 }); gold.normalScale.set(0.22, 0.22);
+  const gold = new THREE.MeshPhysicalMaterial({ color: "#d3913f", metalness: 0.92, roughness: 0.64, normalMap: frost(16), envMap, envMapIntensity: 1.05 }); gold.normalScale.set(0.36, 0.36); // matte, bead-blasted
   const rubber = new THREE.MeshPhysicalMaterial({ color: "#161616", roughness: 0.72, sheen: 0.3, sheenColor: "#444", envMap, envMapIntensity: 0.6 }), dark = new THREE.MeshPhysicalMaterial({ color: "#3b3b3d", metalness: 1, roughness: 0.32, envMap }), needle = new THREE.MeshPhysicalMaterial({ color: "#c4c4c6", metalness: 1, roughness: 0.18, envMap }), hole = new THREE.MeshBasicMaterial({ color: "#050505" });
   const button = add(lathe([[0, 12], [10, 12.5], [15, 14.5], [17, 18], [17, 60]], Y0, 64), rubber);
   add(lathe([[17.4, 48], [17.4, 46], [39, 46], [43.5, 47.5], [45, 51], [45, 64.5], [44, 66], [45, 67.5], [45, 220.5], [44, 221.5], [45, 222.5], [45.4, 300], [45.5, 372], [44.8, 381], [42, 388], [36, 393], [27, 396.5], [20, 398.5], [18.5, 401]], Y0, 128), gold);
