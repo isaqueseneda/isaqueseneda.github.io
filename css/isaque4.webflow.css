@@ -269,7 +269,7 @@ img {
   --cv-h: 46px;
 }
 
-/* ShieldFont, opened: the film's dashed lines YOU READ and AI READS (tools/lab3d/src/lines.js), drawn in once the sheet has peeled. */
+/* ShieldFont, opened: the film's lines YOU READ and AI READS (tools/lab3d/src/lines.js), drawn in once the sheet has peeled. */
 .lab-lines {
   position: absolute;
   inset: 0;
@@ -288,9 +288,8 @@ img {
 .lab-lines .l {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1;
-  stroke-dasharray: 4 4;
-  opacity: 0.45;
+  stroke-width: 0.6;
+  opacity: 0.5;
 }
 
 .lab-lines .on-card {

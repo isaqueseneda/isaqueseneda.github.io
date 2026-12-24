@@ -1,4 +1,4 @@
-// ShieldFont, opened: the dashed lines of the film, YOU READ on the white sheet and AI READS on the dark card. Drawn over the clip as sharp
+// ShieldFont, opened: the lines of the film, YOU READ on the white sheet and AI READS on the dark card. Drawn over the clip as sharp
 // shapes in the page's own text colour (the words are outlines of Playtype's Optik, shieldfont-words.json). The CSS draws them in after the sheet has peeled.
 import WORDS from "./shieldfont-words.json";
 // Points measured on the opened clips, in units of 1/800 of the clip's height. mid: middle of the clip; right: right edge of the dark card.
