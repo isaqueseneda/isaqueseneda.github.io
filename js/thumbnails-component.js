@@ -18,11 +18,9 @@ function getCurrentPage() {
 }
 
 // The 3D objects (js/lab3d, source in tools/lab3d). lab: the object's name; the still picture holds its place until the 3D is ready.
-// Bar Experience has two versions, a desk stamp and the badge itself: every page load picks one (barxp.html and about.html do it first, in the page).
-window.BAR_XP ||= Math.random() < 0.5 ? "barstamp" : "barbadge";
-const THEMED = ["shieldfont", "macbook", "pringheels", "barstamp", "barbadge"]; // these have a second picture and clip for dark mode
+const THEMED = ["shieldfont", "macbook", "pringheels", "barbadge"]; // these have a second picture and clip for dark mode
 const STILLS = { shieldfont: "shieldfont",
-  boringphone: "boringphone", macbook: "macbook-megatable", mysig: "iphone-mysig", ourice: "ourice", barstamp: "barstamp", barbadge: "barbadge",
+  boringphone: "boringphone", macbook: "macbook-megatable", mysig: "iphone-mysig", ourice: "ourice", barbadge: "barbadge",
   fridge: "heineken-fridge", feedpeek: "ipad-feedpeek", winepopper: "winepopper", fitting: "erasmus-fitting", vibe: "vibe-os", guapore: "guapore", pringheels: "pringheels",
 };
 
@@ -90,7 +88,7 @@ const projects = [
     // subtitle: "MAKE BARTENDING A SEXY CAREER CHOICE",
     subtitle: "WE REBRANDED BARTENDING AS A SEXY CAREER CHOICE",
     tags: ["🏆", "📐 STRAT", "✏️ CREAT"],
-    lab: window.BAR_XP,
+    lab: "barbadge",
   },
 
   // below is temporary

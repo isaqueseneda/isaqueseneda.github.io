@@ -1,4 +1,4 @@
-// Bar Experience, stamped onto a CV. Two versions, and the site shows one of them at random:
+// Bar Experience, stamped onto a CV. Two versions:
 //   stamp  a green desk stamp, seen from the front. Hover: a skeleton CV slides in, the stamp comes down, leaves the badge in ink and is put aside.
 //   badge  the real badge (barxp.js). Hover: the CV slides in and the badge is put onto it, stiff, like a medal.
 // The ink is cut from the badge's own artwork (stamp-art.json). barxp-words.png: the thin capitals of the badge, redrawn, with a B and an A to match.
