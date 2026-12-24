@@ -3,7 +3,7 @@
 import WORDS from "./shieldfont-words.json";
 // Points measured on the opened clips, in units of 1/800 of the clip's height. mid: middle of the clip; right: right edge of the dark card.
 // film: elbow and end of the slanted line; tight: x, end and text height of the straight one, for narrow cards. ai: x, text height, edge of the card, end.
-const AT = { card: { mid: 880, right: 1126, film: [420, 292, 544, 435], tight: [562, 433, 232], ai: [916, 232, 340, 400] }, hero: { mid: 940, right: 1224, film: [440, 258, 566, 411], tight: [585, 409, 196], ai: [990, 196, 301, 374] } };
+const AT = { card: { mid: 880, right: 1126, film: [420, 292, 544, 435], tight: [562, 433, 232], ai: [779, 232, 367, 426] }, hero: { mid: 940, right: 1224, film: [440, 258, 566, 411], tight: [585, 409, 196], ai: [829, 196, 335, 402] } };
 const at = (c) => (c.file.endsWith("hero") ? AT.hero : AT.card), EDGE = 14;
 /* How far the opened object moves (and shrinks, on phones) so that both words fit, and down to the bottom edge where the clip is shorter than its box. On wide cards the free space on the right stays the same. */
 export function room(w, h, c, top, H) { const p = at(c), u = h / 800, s = Math.min(1, (w - 2 * EDGE) / ((p.right - p.tight[0]) * u)); return { s, y: Math.max(0, H - top - (h * (1 + s)) / 2), x: Math.max(p === AT.card ? w / 2 - 32 - 0.34 * h : 0, 0, EDGE - w / 2 + (p.mid - p.tight[0]) * u * s) }; }

@@ -313,5 +313,5 @@ document.addEventListener("DOMContentLoaded", () => {
   const placeholder = document.querySelector(".thumbnails-placeholder");
   if (placeholder) placeholder.innerHTML = renderTheSection();
   // plays the pre-rendered clips on hover; the 3D engine itself loads only on a click or drag on a project page
-  if (document.querySelector("[data-lab]")) import("./lab3d/clips.js?v=9513df83").catch((e) => console.warn("3D", e));
+  if (document.querySelector("[data-lab]")) import("./lab3d/clips.js?v=668ace89").catch((e) => console.warn("3D", e));
 });

@@ -282,13 +282,15 @@ img {
 
 .lab-lines .w {
   fill: currentColor;
+  opacity: 0.55;
 }
 
 .lab-lines .l {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.2;
-  stroke-dasharray: 5 4;
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  opacity: 0.45;
 }
 
 .lab-lines .on-card {
