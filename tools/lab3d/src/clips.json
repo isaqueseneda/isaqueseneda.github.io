@@ -2,12 +2,12 @@
  "boringphone": {
   "card": {
    "file": "boringphone-card",
-   "v": "bc2cbbd2",
+   "v": "d80ce0e5",
    "k": 0.6,
    "cy": 0.5,
    "w": 1200,
    "h": 800,
-   "loop": 0
+   "loop": 4
   },
   "mini": {
    "file": "boringphone-mini",

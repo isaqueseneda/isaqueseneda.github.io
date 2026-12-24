@@ -5,7 +5,7 @@ import { environments } from "./kit.js";
 let photo = null; export const usePhoto = async () => { photo ||= await import("./photo.js"); photo.keepStudios(); }; // render.js only
 
 const OBJECTS = {
-  boringphone: () => import("./objects/boringphone.js"), macbook: () => import("./objects/macbook.js"), mysig: () => import("./objects/iphone.js").then((m) => m.mysig), myhangs: () => import("./objects/iphone.js").then((m) => m.myhangs),
+  boringphone: () => import("./objects/quicksnake.js"), macbook: () => import("./objects/macbook.js"), mysig: () => import("./objects/iphone.js").then((m) => m.mysig), myhangs: () => import("./objects/iphone.js").then((m) => m.myhangs),
   ourice: () => import("./objects/ourice.js"), barxp: () => import("./objects/barxp.js"), fridge: () => import("./objects/fridge.js"), feedpeek: () => import("./objects/ipad.js"),
   winepopper: () => import("./objects/winepopper.js"), fitting: () => import("./objects/fitting.js"), vibe: () => import("./objects/vibe.js"), shieldfont: () => import("./objects/shieldfont.js"), guapore: () => import("./objects/guapore.js"), pringheels: () => import("./objects/pringheels.js"),
 };
