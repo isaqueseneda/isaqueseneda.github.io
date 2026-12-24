@@ -250,13 +250,13 @@ img {
   --spin-y: 53%;
 }
 
-/* Opened, its free space on the right stays the same at every width (clips.js sets --lab-dx). */
-.thumb[data-lab="shieldfont"] .lab-clip {
+/* While opened, a clip may shift or grow a little to suit the width of its card (clips.js sets --lab-fit). */
+.thumb .lab-clip {
   transition: transform 1.2s cubic-bezier(0.35, 0.1, 0.2, 1);
 }
 
-.thumb[data-lab="shieldfont"].lab-on .lab-clip {
-  transform: translateX(var(--lab-dx, 0));
+.thumb.lab-on .lab-clip {
+  transform: var(--lab-fit, none);
 }
 
 .projectbar100.cover.shieldfontcover.hero-3d {
@@ -1296,12 +1296,6 @@ img {
 }
 
 /* Credit for the CC BY 3D models in the homepage and about thumbnails */
-/* Titles over a clip that fills the card */
-.thumb[data-lab="fridge"].lab-on .title,
-html.dark-mode .thumb[data-lab="ourice"].lab-on .title {
-  color: #fff;
-  text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.75);
-}
 
 .model-credits {
   padding: 6px 12px;

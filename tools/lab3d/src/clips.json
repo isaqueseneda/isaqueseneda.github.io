@@ -127,7 +127,7 @@
  "ourice": {
   "card": {
    "file": "ourice-card",
-   "v": "6a29c893",
+   "v": "9d18db60",
    "k": 0.6,
    "cy": 0.5,
    "w": 1200,
@@ -136,7 +136,7 @@
   },
   "mini": {
    "file": "ourice-mini",
-   "v": "42f5034a",
+   "v": "9878229a",
    "k": 0.9167,
    "cy": 0.5,
    "w": 392,
@@ -145,7 +145,7 @@
   },
   "hero": {
    "file": "ourice-hero",
-   "v": "a3d78826",
+   "v": "123a54e3",
    "k": 0.734,
    "cy": 0.5,
    "w": 1890,
@@ -185,7 +185,7 @@
  "feedpeek": {
   "card": {
    "file": "feedpeek-card",
-   "v": "515dca8b",
+   "v": "6718437c",
    "k": 0.62,
    "cy": 0.55,
    "w": 1760,
@@ -194,7 +194,7 @@
   },
   "mini": {
    "file": "feedpeek-mini",
-   "v": "491bb7c4",
+   "v": "95708367",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -203,7 +203,7 @@
   },
   "hero": {
    "file": "feedpeek-hero",
-   "v": "d1359915",
+   "v": "4fab501b",
    "k": 0.773,
    "cy": 0.5,
    "w": 2538,
@@ -286,7 +286,7 @@
  "guapore": {
   "card": {
    "file": "guapore-card",
-   "v": "379db2f7",
+   "v": "fd30b7e8",
    "k": 0.58,
    "cy": 0.5,
    "w": 1200,
@@ -295,7 +295,7 @@
   },
   "mini": {
    "file": "guapore-mini",
-   "v": "a5c0dccb",
+   "v": "c11f487a",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -326,7 +326,7 @@
  "shieldfont": {
   "card": {
    "file": "shieldfont-card",
-   "v": "f19f2304",
+   "v": "5dec5686",
    "k": 0.55,
    "cy": 0.53,
    "w": 1760,
@@ -335,7 +335,7 @@
   },
   "hero": {
    "file": "shieldfont-hero",
-   "v": "8b4ace7d",
+   "v": "ae96e358",
    "k": 0.56,
    "cy": 0.5,
    "w": 2538,
@@ -344,7 +344,7 @@
   },
   "mini": {
    "file": "shieldfont-mini",
-   "v": "f2bb79e5",
+   "v": "1841777e",
    "k": 0.9583,
    "cy": 0.5,
    "w": 392,

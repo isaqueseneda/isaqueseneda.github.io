@@ -18,7 +18,7 @@ The objects are three.js scenes (`src/objects/`, one file each), but the site do
 
 A clip is one file: opening (1.8 s), a loop, closing (1.8 s). Idle movement must repeat exactly within the loop: use whole multiples of `BEAT` (kit.js), or give the object its own `loop` length. `blur: 8` averages 8 moments into each frame, for things that move fast. WebM (VP9) is for Chrome, Edge and Firefox; MOV (HEVC) for Safari and every iPhone browser: both have real transparency, so light, dark and hover colours all work.
 
-`src/objects/bottle.js` traces light through the glass itself. `src/objects/shieldfont.js` bends its front sheet with the curl of the ShieldFont Blender scene; the numbers were fitted to `images/shieldfont-thumb.jpg`, so change them together. The MEGA TABLE class on the laptop is `images/3d/lab/megatable-class.webp` (a capture of the live site) with 40 pictures of the lesson video in `megatable-lesson.webp`.
+`src/objects/bottle.js` traces light through the glass itself. `src/objects/shieldfont.js` bends its front sheet with the curl of the ShieldFont Blender scene; the numbers were fitted to `images/shieldfont-thumb.jpg`, so change them together. Its text is drawn by `shieldfont-textures.py`, laid out like the film. The ice in `ourice.js` is path traced: `blender/ice.py` (about 12 minutes), then `blender/pack.py`. The MEGA TABLE class on the laptop is `images/3d/lab/megatable-class.webp` (a capture of the live site) with 40 pictures of the lesson video in `megatable-lesson.webp`.
 
 Two halves of the clips can render side by side if each has its own `LAB_WORK`.
 

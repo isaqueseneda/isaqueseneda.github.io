@@ -8,7 +8,12 @@ import CLIPS from "./clips.json"; import { drag } from "./drag.js";
 const START = 1.8, media = (q) => window.matchMedia(q), calm = media("(prefers-reduced-motion: reduce)"), mouse = media("(hover: hover) and (pointer: fine)");
 const saver = () => !!(navigator.connection && navigator.connection.saveData), base = new URL("../../", import.meta.url).href;
 const safari = /apple/i.test(navigator.vendor || ""), ext = safari ? "mov" : "webm"; // Safari and all iPhone browsers want HEVC for transparent video, the others VP9
-const RIGHT = { shieldfont: 0.34 }, SPACE = 32; // objects whose opened picture keeps the same free space on the right of a card, whatever its width: where it ends, as a share of the clip height from the middle
+// What an opened object still does to suit the width of its card (w and h: card and clip, in pixels). render.mjs draws for the narrowest, 333 px.
+const FIT = {
+  shieldfont: (w, h) => `translateX(${Math.max(0, w / 2 - 32 - 0.34 * h)}px)`, // the same free space on the right at every width
+  guapore: (w, h) => `translateY(-${0.015 * h}px) scale(${Math.min(1.1, Math.max(1, (w - 40) / (0.78 * h)))})`, // closer where there is room
+  feedpeek: (w, h, e) => (e.querySelector(".thumbtagcontainer")?.offsetHeight > 70 ? `translateY(${-0.115 * h}px)` : `translateY(${-0.035 * h}px) scale(1.09)`), // two rows of tags: the port stays above them. Elsewhere its top edge stays out of the title
+};
 const all = new Set(), files = new Map(), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // how far open the scene is after t seconds (the same soft spring the renderer uses), and the reverse
@@ -31,7 +36,7 @@ class Clip {
   place() { // the object in the clip goes exactly over the object in the still picture
     const e = this.el, c = this.c, o = e.getBoundingClientRect(), b = this.still.getBoundingClientRect(), z = o.width / (e.offsetWidth || o.width) || 1, sh = Math.min(b.height / z, ((b.width / z) * (this.still.naturalHeight || 1)) / (this.still.naturalWidth || 1)), h = sh / c.k, w = (h * c.w) / c.h;
     const x = (b.left + b.width / 2 - o.left) / z - e.clientLeft - w / 2, y = (b.top + b.height / 2 - o.top) / z - e.clientTop - h * c.cy; e.style.setProperty("--lab-m", Math.max(0, -y) + "px");
-    if (RIGHT[this.name] && this.kind === "card") e.style.setProperty("--lab-dx", Math.max(0, e.offsetWidth / 2 - SPACE - RIGHT[this.name] * h) + "px");
+    if (FIT[this.name] && this.kind === "card") e.style.setProperty("--lab-fit", FIT[this.name](e.offsetWidth, h, e));
     for (const v of [this.a, this.b]) if (v) Object.assign(v.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
   }
   play(on) { if (this.off) return; this.want = on && !calm.matches; if (this.want) this.run(); else this.stop(); }
