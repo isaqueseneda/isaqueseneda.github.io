@@ -252,12 +252,12 @@ img {
 
 /* While opened, a clip may shift or grow a little to suit the width of its card (clips.js sets --lab-fit). */
 .thumb .lab-clip,
-.shieldfontcover .lab-clip {
+.hero-3d .lab-clip {
   transition: transform 1.2s cubic-bezier(0.35, 0.1, 0.2, 1);
 }
 
 .thumb.lab-on .lab-clip,
-.shieldfontcover.lab-on .lab-clip {
+.hero-3d.lab-on .lab-clip {
   transform: var(--lab-fit, none);
 }
 

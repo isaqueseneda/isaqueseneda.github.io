@@ -11,21 +11,21 @@
   },
   "mini": {
    "file": "boringphone-mini",
-   "v": "79c83479",
+   "v": "88292ec7",
    "k": 1,
    "cy": 0.5,
    "w": 392,
    "h": 200,
-   "loop": 0
+   "loop": 4
   },
   "hero": {
    "file": "boringphone-hero",
-   "v": "751781d1",
+   "v": "70ec1484",
    "k": 0.6,
    "cy": 0.5,
    "w": 1890,
    "h": 1080,
-   "loop": 0
+   "loop": 4
   }
  },
  "macbook": {
