@@ -363,6 +363,12 @@ img {
   pointer-events: none; /* the card keeps the pointer, so the site's own cursor picture never changes while turning */
 }
 
+/* One picture per theme (ShieldFont's glass) */
+html:not(.dark-mode) .lab-still.only-dark,
+html.dark-mode .lab-still.only-light {
+  display: none !important;
+}
+
 .lab-live .lab-still {
   visibility: hidden;
 }

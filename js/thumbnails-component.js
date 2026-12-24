@@ -252,7 +252,8 @@ function generateProjectHTML(project) {
     <a href="${project.href}" class="thumb ${project.cssClass}${activeClass}${project.lab ? " has-lab" : ""}"${
       project.lab ? ` data-lab="${project.lab}"` : ""
     }>
-      ${project.lab ? `<img class="lab-still" src="images/3d/${STILLS[project.lab]}-still.webp" alt="" decoding="async" draggable="false" />` : ""}
+      ${project.lab === "shieldfont" ? `<img class="lab-still only-dark" src="images/3d/shieldfont-dark-still.webp" alt="" loading="lazy" decoding="async" draggable="false" />` : ""}
+      ${project.lab ? `<img class="lab-still${project.lab === "shieldfont" ? " only-light" : ""}"${project.lab === "shieldfont" ? ' loading="lazy"' : ""} src="images/3d/${STILLS[project.lab]}-still.webp" alt="" decoding="async" draggable="false" />` : ""}
       <div class="title">
         <div class="thumbtitletext">
           <strong>${project.title}<br />‍</strong>${project.subtitle}
@@ -312,5 +313,5 @@ document.addEventListener("DOMContentLoaded", () => {
   const placeholder = document.querySelector(".thumbnails-placeholder");
   if (placeholder) placeholder.innerHTML = renderTheSection();
   // plays the pre-rendered clips on hover; the 3D engine itself loads only on a click or drag on a project page
-  if (document.querySelector("[data-lab]")) import("./lab3d/clips.js?v=49510e2f").catch((e) => console.warn("3D", e));
+  if (document.querySelector("[data-lab]")) import("./lab3d/clips.js?v=f63fbd49").catch((e) => console.warn("3D", e));
 });

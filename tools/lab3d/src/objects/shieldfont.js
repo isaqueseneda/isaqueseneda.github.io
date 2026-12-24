@@ -23,11 +23,18 @@ function panel(to, nx, ny, thick, front, back, edge) { // front, back and edge o
     const pe = E.attributes.position.array; rim.forEach((r, i) => { pe.set(pa.subarray(r * 3, r * 3 + 3), i * 6); pe.set(pb.subarray(r * 3, r * 3 + 3), i * 6 + 3); }); E.computeVertexNormals(); for (const g of [A, B, E]) { g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; }
   }; bend(0); return { bend, meshes };
 }
+// Dark mode has its own sheet: see-through smoked glass with light text, which blurs the card behind it and lets the page through (partly transparent pixels).
 // Light and gloss are drawn here rather than by three.js: the sheet stays white on any page colour and only darkens, softly, where the card stands behind it.
 const VERT = "varying vec3 vP, vN; varying vec2 vUv; void main() { vP = position; vN = normal; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
-const HEAD = "precision highp float; varying vec3 vP, vN; varying vec2 vUv; uniform sampler2D map; uniform vec3 eye, card; uniform float open; float lobe(vec3 r, vec3 c, float w) { vec3 d = r - normalize(c); return exp(-dot(d, d) / (w * w)); } float soft(float x, float h, float s) { return 0.5 * (tanh((x + h) / s) - tanh((x - h) / s)); }\n";
-const SHEET = HEAD + `void main() {
+const HEAD = "precision highp float; varying vec3 vP, vN; varying vec2 vUv; uniform sampler2D map, behindMap; uniform vec3 eye, card; uniform float open, dark; float line() { vec2 b = vec2(0.25, 0.2), q = abs((vUv - 0.5) * 2.0 * b) - b + 0.014; float d = 0.014 - length(max(q, 0.0)) - min(max(q.x, q.y), 0.0); return 1.0 - smoothstep(0.6, 1.9, d / fwidth(d)); } float lobe(vec3 r, vec3 c, float w) { vec3 d = r - normalize(c); return exp(-dot(d, d) / (w * w)); } float soft(float x, float h, float s) { return 0.5 * (tanh((x + h) / s) - tanh((x - h) / s)); }\n";
+const GLASS = `vec4 glass(vec3 V, vec3 N, vec3 R, float ink, float layer) { // colour already multiplied by its opacity
+  float t = (card.z - vP.z) / V.z, s = 0.003 + 0.034 * max(t, 0.0), there = 0.0; vec2 q = (vP + V * t - card).xy; vec3 seen = vec3(0.0); if (t > 0.0) { there = soft(q.x, 0.25, s) * soft(q.y, 0.2, s); float lod = log2(max(1.0, s * 0.55 * 4800.0)); for (int i = 0; i < 16; i++) { float a = float(i) * 2.39996, r = sqrt((float(i) + 0.5) / 16.0) * s; seen += textureLod(behindMap, (q + r * vec2(cos(a), sin(a))) / vec2(0.5, 0.4) + 0.5, lod).rgb / 16.0; } }
+  float body = mix(0.12, 0.17, open); vec4 c = vec4((vec3(body) + seen * 0.85) * there, there); float sheen = mix(0.1 + 0.07 * smoothstep(0.75, 0.0, distance(vUv, vec2(0.1, 1.0))), 0.085, open) + 0.05 * lobe(R, vec3(-0.505, -0.2, 0.84), 0.11) + 0.05 * lobe(R, vec3(-0.62, -0.32, 0.72), 0.06) + open * 0.13 * smoothstep(-0.95, -0.55, R.x) * smoothstep(-0.2, -0.5, R.x) + 0.16 * pow(1.0 - abs(dot(N, V)), 3.0) + layer;
+  c = c * (1.0 - sheen) + sheen; c = mix(c, vec4(vec3(0.8, 0.8, 0.785), 1.0), ink); float e = line() * 0.34; return c * (1.0 - e) + e; }
+`;
+const SHEET = HEAD + GLASS + `void main() {
   vec3 V = normalize(vP - eye), N = normalize(vN); float side = gl_FrontFacing ? 1.0 : 0.0, ink = texture2D(map, vUv, -0.6).r; vec3 R = reflect(V, dot(N, V) > 0.0 ? -N : N);
+  if (dark > 0.5) { gl_FragColor = glass(V, N, R, ink * 0.95, 0.0); return; }
   float t = (card.z - vP.z) / V.z, s = 0.012 + 0.22 * max(t, 0.0); vec2 q = (vP + V * t - card).xy; float behind = t > 0.0 ? soft(q.x, ${W / 2}, s) * soft(q.y, ${H / 2}, s) : 0.0;
   float light = 0.88 + 0.12 * dot(N, normalize(vec3(0.5, 0.5, 0.75))) / 0.9; vec3 c = mix(vec3(0.955, 0.955, 0.942), vec3(0.925, 0.925, 0.915), open) * light;
   c = mix(c, vec3(0.485, 0.48, 0.475), behind * mix(0.95, 0.24, open) );
@@ -37,22 +44,22 @@ const SHEET = HEAD + `void main() {
   c += 0.10 * pow(1.0 - abs(dot(N, V)), 4.0);
   c = mix(c, mix(vec3(0.29, 0.29, 0.285), c, 0.16), ink * 0.96); gl_FragColor = vec4(min(c, 1.0), 1.0);
 }`;
-const BACK = HEAD + `void main() { vec3 V = normalize(vP - eye), N = normalize(vN); float ink = texture2D(map, vUv).r; vec3 c = vec3(0.915, 0.915, 0.905) * (0.9 + 0.1 * abs(dot(N, V))); c += 0.06 * smoothstep(0.5, 1.0, 1.0 - abs(dot(N, V))); c -= 0.05 * open * smoothstep(0.35, 0.0, vP.z - 0.02); c = mix(c, vec3(0.6), ink * 0.5); gl_FragColor = vec4(min(c, 1.0), 1.0); }`;
+const BACK = HEAD + GLASS + `void main() { vec3 V = normalize(vP - eye), N = normalize(vN); float ink = texture2D(map, vUv).r; if (dark > 0.5) { gl_FragColor = glass(V, N, reflect(V, N), ink * 0.4, 0.1); return; } vec3 c = vec3(0.915, 0.915, 0.905) * (0.9 + 0.1 * abs(dot(N, V))); c += 0.06 * smoothstep(0.5, 1.0, 1.0 - abs(dot(N, V))); c -= 0.05 * open * smoothstep(0.35, 0.0, vP.z - 0.02); c = mix(c, vec3(0.6), ink * 0.5); gl_FragColor = vec4(min(c, 1.0), 1.0); }`;
 const CARD = HEAD + `uniform float smoke; void main() {
   vec3 V = normalize(vP + card - eye), N = normalize(vN), R = reflect(V, dot(N, V) > 0.0 ? -N : N), print = texture2D(map, vUv, -0.6).rgb; float base = 0.108 + 0.06 * lobe(R, vec3(-0.45, -0.17, 0.87), 0.09) + 0.03 * vUv.y;
-  float lit = 0.225 + 0.075 * vUv.y + 0.05 * vUv.x + 0.2 * exp(-dot((vUv - vec2(0.97, 1.0)) * vec2(1.0, 1.3), (vUv - vec2(0.97, 1.0)) * vec2(1.0, 1.3)) / 0.02); vec3 c = vec3(mix(base, lit, open)); c = c + print * (0.94 - c);
+  float lit = 0.225 + 0.075 * vUv.y + 0.05 * vUv.x + 0.2 * exp(-dot((vUv - vec2(0.97, 1.0)) * vec2(1.0, 1.3), (vUv - vec2(0.97, 1.0)) * vec2(1.0, 1.3)) / 0.02); lit *= mix(1.0, 0.68, dark); vec3 c = vec3(mix(base, lit, open) + dark * 0.14 * line()); c = c + print * (0.94 - c);
   gl_FragColor = vec4(c, 1.0) * mix(1.0, 0.72, smoke); if (smoke > 0.5) gl_FragColor = vec4(c, 0.72);
 }`;
-const EDGE = "precision highp float; uniform float tone; void main() { gl_FragColor = vec4(vec3(tone), 1.0); }";
+const EDGE = "precision highp float; uniform float tone, dark; void main() { gl_FragColor = dark > 0.5 ? vec4(vec3(0.36), 0.62) : vec4(vec3(tone), 1.0); }";
 export async function build({ base }) {
   const scene = new THREE.Scene(), g = new THREE.Group(), card = new THREE.Group(), sheet = new THREE.Group(); g.add(card, sheet);
   const [bi, ii] = await Promise.all(["shieldfont-back", "shieldfont-ink"].map((n) => loadImage(`${base}images/3d/lab/${n}.webp`))), print = [bi, ii].map((im) => { const t = texture(im, { srgb: false }); t.anisotropy = 16; return t; });
-  const u = { eye: { value: new THREE.Vector3() }, card: { value: new THREE.Vector3() }, open: { value: 0 } }, mat = (fragmentShader, map, o = {}) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms: { ...u, map: { value: map }, smoke: { value: o.transparent ? 1 : 0 } }, toneMapped: false, ...o }), edge = (tone) => new THREE.ShaderMaterial({ vertexShader: "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: EDGE, uniforms: { tone: { value: tone } }, toneMapped: false });
+  const u = { eye: { value: new THREE.Vector3() }, card: { value: new THREE.Vector3() }, open: { value: 0 }, dark: { value: 0 }, behindMap: { value: print[0] } }, mat = (fragmentShader, map, o = {}) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms: { ...u, map: { value: map }, smoke: { value: o.transparent ? 1 : 0 } }, toneMapped: false, ...o }), edge = (tone) => new THREE.ShaderMaterial({ vertexShader: "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: EDGE, uniforms: { tone: { value: tone }, dark: u.dark }, toneMapped: false });
   const S = panel(sheet, 130, 60, THICK, mat(SHEET, print[1]), mat(BACK, print[1]), edge(0.98)); panel(card, 40, 32, 0.0032, mat(CARD, print[0]), mat(CARD, print[0], { transparent: true }), edge(0.42)); // from behind, the card is smoked glass
   card.position.set(...REST.card); const f = frame(scene, g), a = new THREE.Vector3(), b = new THREE.Vector3(), put = (v, p) => v.set(...p).sub(f.centre).multiplyScalar(f.unit); let was = -1;
   return { scene, loop: 0, elevation: 0, distance: DISTANCE, still: { size: 1, x: FILM.x, y: FILM.y },
     pose(s, cam) {
-      const h = s.h, k = part(h, 0.12, 1); f.set(s); if (k !== was) { S.bend(k); was = k; } u.open.value = part(h, 0, 0.8); const to = s.free ? [0.03, 0.02, -0.2] : OPEN.card; card.position.set(...REST.card.map((v, i) => lerp(v, to[i], h)));
+      const h = s.h, k = part(h, 0.12, 1); f.set(s); if (k !== was) { S.bend(k); was = k; } u.open.value = part(h, 0, 0.8); u.dark.value = document.documentElement.classList.contains("dark-mode") ? 1 : 0; const to = s.free ? [0.03, 0.02, -0.2] : OPEN.card; card.position.set(...REST.card.map((v, i) => lerp(v, to[i], h)));
       put(cam.pos, REST.eye); put(cam.look, REST.look); let half = FILM.h / (2 * FILM.f * cam.share);
       if (!s.free && h) { const zoom = s.kind === "card" ? 0.265 : 0.3; cam.pos.lerp(put(a, OPEN.eye), h); cam.look.lerp(put(b, OPEN.look), h); half = 1 / lerp(1 / half, (zoom * OPEN.f) / 200, h); cam.centre = h; cam.shift = s.kind === "card" ? [-0.225 * h, 0.03 * h] : [-0.25 * h, 0]; } // the picture's own framing, moved so the title keeps its room
       cam.wide = half / cam.half; f.holder.updateMatrixWorld(true); sheet.updateWorldMatrix(true, false); u.eye.value.copy(cam.pos); sheet.worldToLocal(u.eye.value); u.card.value.copy(card.position);

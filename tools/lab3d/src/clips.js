@@ -22,13 +22,15 @@ const get = (file) => { if (!files.has(file)) files.set(file, fetch(file).then((
 
 class Clip {
   constructor(el) {
-    this.el = el; this.name = el.dataset.lab; this.kind = el.classList.contains("cover") ? "hero" : el.classList.contains("cv-thumb") ? "mini" : "card"; this.still = el.querySelector(".lab-still");
+    this.el = el; this.name = el.dataset.lab; this.kind = el.classList.contains("cover") ? "hero" : el.classList.contains("cv-thumb") ? "mini" : "card"; 
     this.want = false; this.phase = "still"; this.live = false; all.add(this);
     el.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && this.play(true)); el.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && this.play(false));
     el.addEventListener("focus", () => el.matches(":focus-visible") && this.play(true)); el.addEventListener("blur", () => this.play(false)); el.addEventListener("dragstart", (e) => e.preventDefault());
     if (this.kind === "hero") offer(this);
   }
-  spec() { // the clip made for this shape: narrow cards have their own where the picture would not fit
+  get still() { const l = [...this.el.querySelectorAll(".lab-still")]; return l.find((i) => i.getClientRects().length) || l[0]; } // ShieldFont has two, one per theme
+  spec() { const c = CLIPS[this.name], s = this.shape(); return (document.documentElement.classList.contains("dark-mode") && c[Object.keys(c).find((k) => c[k] === s) + "Dark"]) || s; }
+  shape() { // the clip made for this shape: narrow cards have their own where the picture would not fit
     const c = CLIPS[this.name], w = this.el.clientWidth, h = this.el.clientHeight; if (this.kind === "mini") return c.mini; if (w / h < 1.05 && c.tall) return c.tall; return this.kind === "hero" && w > 700 ? c.hero : c.card || c.hero;
   }
   load() { const s = this.spec(); if (!s) return Promise.reject(new Error("no clip")); this.c = s; return get(`${base}images/3d/clips/${s.file}.${ext}?${s.v}`); }
@@ -104,4 +106,5 @@ const els = [...document.querySelectorAll("[data-lab]")].filter((e) => CLIPS[e.d
 const near = new IntersectionObserver((es) => { es.forEach((e) => { const x = e.target.lab; x.near = e.isIntersecting; if (!x.near && x.want && !mouse.matches) x.play(false); }); if (ready) queue(); }, { rootMargin: "50% 0px" }); let ready = false;
 els.forEach((el) => { el.lab = new Clip(el); near.observe(el); });
 const begin = () => { ready = true; setTimeout(() => { queue(); centre(); }, 200); }; document.readyState === "complete" ? begin() : addEventListener("load", begin, { once: true });
+new MutationObserver(() => { for (const x of all) if (x.c && !x.off && x.spec() !== x.c) { x.drop(); x.c = null; x.got = false; if (x.want) x.run(); } if (ready) queue(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); // the other theme may have its own clip
 addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(centre, 120); }, { passive: true });

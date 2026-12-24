@@ -350,6 +350,33 @@
    "w": 392,
    "h": 192,
    "loop": 0
+  },
+  "cardDark": {
+   "file": "shieldfont-dark-card",
+   "v": "f3262d68",
+   "k": 0.55,
+   "cy": 0.53,
+   "w": 1760,
+   "h": 800,
+   "loop": 0
+  },
+  "heroDark": {
+   "file": "shieldfont-dark-hero",
+   "v": "2b7905df",
+   "k": 0.56,
+   "cy": 0.5,
+   "w": 2538,
+   "h": 1080,
+   "loop": 0
+  },
+  "miniDark": {
+   "file": "shieldfont-dark-mini",
+   "v": "59e0b040",
+   "k": 0.9583,
+   "cy": 0.5,
+   "w": 392,
+   "h": 192,
+   "loop": 0
   }
  }
 }
