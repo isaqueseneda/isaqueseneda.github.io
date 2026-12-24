@@ -52,6 +52,15 @@ const projects = [
     lab: "boringphone",
   },
   {
+    href: "pringheels.html",
+    cssClass: "pringheels",
+    title: "PRINGLES",
+    subtitle: "WE MADE PEOPLE TALLER TO SELL A TALLER CAN",
+    tags: ["📐 STRAT", "✏️ CREAT"],
+    // a sneaker with the red heel strapped on; on hover the heel comes off
+    lab: "pringheels",
+  },
+  {
     href: "megatable.html",
     cssClass: "megatable",
     title: "MEGA TABLE",
@@ -70,16 +79,6 @@ const projects = [
     tags: ["📐 STRAT", "📟 #####"],
     // The MY-SIG app on the iPhone from the My Hangs film
     lab: "mysig",
-  },
-
-  {
-    href: "pringheels.html",
-    cssClass: "pringheels",
-    title: "PRINGLES",
-    subtitle: "WE MADE PEOPLE TALLER TO SELL A TALLER CAN",
-    tags: ["📐 STRAT", "✏️ CREAT"],
-    // a sneaker with the red heel strapped on; on hover the heel comes off
-    lab: "pringheels",
   },
 
   {
