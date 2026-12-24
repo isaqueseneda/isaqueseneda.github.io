@@ -107,7 +107,7 @@ const projects = [
     href: "pringheels.html",
     cssClass: "pringheels",
     title: "PRINGLES",
-    subtitle: "WE MADE PEOPLE 2.5CM TALLER TO SELL A TALLER CAN",
+    subtitle: "WE MADE PEOPLE TALLER TO SELL A TALLER CAN",
     tags: ["📐 STRAT", "✏️ CREAT"],
     // a sneaker with the red heel strapped on; on hover the heel comes off
     lab: "pringheels",
