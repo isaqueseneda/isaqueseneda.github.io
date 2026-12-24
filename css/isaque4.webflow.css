@@ -356,6 +356,10 @@ img {
   --spin-y: 52.5%;
 }
 
+.thumb[data-lab="guapore"] {
+  --spin-y: 56%;
+}
+
 .lab-canvas {
   position: absolute;
   z-index: -1;
