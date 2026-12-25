@@ -480,7 +480,7 @@
  "barbadge": {
   "card": {
    "file": "barbadge-card",
-   "v": "edb068c0",
+   "v": "cc07a0d9",
    "k": 0.5199,
    "cy": 0.5257,
    "w": 1062,
@@ -489,7 +489,7 @@
   },
   "cardDark": {
    "file": "barbadge-dark-card",
-   "v": "10befa4a",
+   "v": "f81d6816",
    "k": 0.5199,
    "cy": 0.5257,
    "w": 1062,
@@ -507,7 +507,7 @@
   },
   "miniDark": {
    "file": "barbadge-dark-mini",
-   "v": "3112ef3e",
+   "v": "b575e768",
    "k": 0.5199,
    "cy": 0.5257,
    "w": 1062,
@@ -525,7 +525,7 @@
   },
   "mini": {
    "file": "barbadge-mini",
-   "v": "07edb281",
+   "v": "cbd9bdee",
    "k": 0.5199,
    "cy": 0.5257,
    "w": 1062,
