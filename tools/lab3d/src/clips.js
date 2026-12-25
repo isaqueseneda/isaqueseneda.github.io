@@ -7,10 +7,10 @@
 //
 // Nobody waits for a movement: after the pictures, a tiny version of every card's clip ("quick") loads and is put ready in a paused video, so
 // pointing at a card moves it at once. Then the sharp ones follow, nearest first; one that arrives while its card moves takes over at the same moment.
-import CLIPS from "./clips.json"; import { drag } from "./drag.js"; import { lines, room } from "./lines.js";
+import CLIPS from "./clips.json"; import { drag } from "./drag.js"; import { lines, room } from "./lines.js"; import { film, films } from "./film.js";
 const START = 1.8, media = (q) => window.matchMedia(q), calm = media("(prefers-reduced-motion: reduce)"), mouse = media("(hover: hover) and (pointer: fine)");
 const saver = () => !!(navigator.connection && navigator.connection.saveData), base = new URL("../../", import.meta.url).href;
-const safari = /apple/i.test(navigator.vendor || ""), ext = safari ? "mov" : "webm"; // Safari and all iPhone browsers want HEVC for transparent video, the others VP9
+const safari = /apple/i.test(navigator.vendor || ""), ext = films ? "bin" : safari ? "mov" : "webm"; // Safari and all iPhone browsers want HEVC for transparent video, the others VP9; phones get files of their own (film.js)
 // What an opened object still does to suit the width of its card (w and h: card and clip, in pixels). render.mjs draws for the narrowest, 333 px.
 const toEdge = (w, h, e, c, top) => `translateY(${Math.max(0, e.clientHeight - top - h)}px)`; // on phones the project page is taller than the clip: down to the bottom edge
 const FIT = {
@@ -51,16 +51,17 @@ class Clip {
   shape() { // the clip made for this shape: narrow cards have their own where the picture would not fit
     const c = CLIPS[this.name], w = this.el.clientWidth, h = this.el.clientHeight; if (this.kind === "mini") return c.mini; if (w / h < 1.05 && c.tall) return c.tall; return this.kind === "hero" && w > 700 ? c.hero : c.card || c.hero;
   }
-  get small() { return this.kind !== "mini"; } // cards and project pages have a tiny version
+  get small() { return this.kind !== "mini" && !films; } // cards and project pages have a tiny version, except on phones: there one small file does it all
   async load(size = "fine") {
-    const s = this.spec(); if (!s) throw new Error("no clip"); this.c = s; const dir = size === "quick" ? "quick/" : /-(card|tall)$/.test(s.file) ? "light/" : "";
+    if (films) size = "fine";
+    const s = this.spec(); if (!s) throw new Error("no clip"); this.c = s; const dir = films ? "phone/" : size === "quick" ? "quick/" : /-(card|tall)$/.test(s.file) ? "light/" : "";
     const url = await get(`${base}images/3d/clips/${dir}${s.file}.${ext}?${s.v}`); if (this.spec() !== s || this.off) return url; if (!this.url[size]) { this.url[size] = url; if (this.kind !== "mini") log(size, { name: s.file }); }
     if (size === "quick") { if (!this.url.fine) this.q ||= this.make(url); } else warm(); return url;
   }
   warm() { if (this.url.fine && !this.f && !this.off) this.f = this.make(this.url.fine); }
   cool() { if (this.f && this.phase === "still") { this.free(this.f); this.f = null; } }
   free(v) { if (v) { halt(v); v.removeAttribute("src"); v.load(); v.remove(); } }
-  make(url) { const v = document.createElement("video"); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.disablePictureInPicture = true; v.disableRemotePlayback = true; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.className = "lab-canvas lab-clip"; v.src = url; v.style.opacity = 0; const under = [...this.el.querySelectorAll("video.lab-clip")].at(-1); under ? under.after(v) : this.el.prepend(v); return v; }
+  make(url) { const v = films ? film(url) : document.createElement("video"); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.disablePictureInPicture = true; v.disableRemotePlayback = true; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.className = "lab-canvas lab-clip"; v.src = url; v.style.opacity = 0; const under = [...this.el.querySelectorAll(films ? "canvas.lab-clip[aria-hidden]" : "video.lab-clip")].at(-1); under ? under.after(v) : this.el.prepend(v); return v; }
   place() { // the object in the clip goes exactly over the object in the still picture
     const e = this.el, c = this.c, o = e.getBoundingClientRect(), b = this.still.getBoundingClientRect(), z = o.width / (e.offsetWidth || o.width) || 1, sh = Math.min(b.height / z, ((b.width / z) * (this.still.naturalHeight || 1)) / (this.still.naturalWidth || 1)), h = sh / c.k, w = (h * c.w) / c.h;
     const x = (b.left + b.width / 2 - o.left) / z - e.clientLeft - w / 2, y = (b.top + b.height / 2 - o.top) / z - e.clientTop - h * c.cy; e.style.setProperty("--lab-m", Math.max(0, -y) + "px");
@@ -81,10 +82,10 @@ class Clip {
     this.copy(); this.tick(); if (v === this.q) this.sharpen();
   }
   copy() { // a second copy waits at the start of the loop
-    if (!this.c.loop || this.c.finish || this.b) return; const b = (this.b = this.make(this.a.src)); b.addEventListener("loadedmetadata", () => { b.currentTime = START; }, { once: true }); this.place();
+    if (films || !this.c.loop || this.c.finish || this.b) return; const b = (this.b = this.make(this.a.src)); b.addEventListener("loadedmetadata", () => { b.currentTime = START; }, { once: true }); this.place();
   }
   async sharpen() { // the sharp clip takes over from the tiny one, at the same moment of the movement
-    if (byHand) return; const q = this.a, c = this.c, end = START + c.loop, on = () => !this.off && this.phase === "in" && this.q === q && (this.a === q || this.b === q) && this.c === c, frame = () => new Promise(requestAnimationFrame);
+    if (byHand || films) return; const q = this.a, c = this.c, end = START + c.loop, on = () => !this.off && this.phase === "in" && this.q === q && (this.a === q || this.b === q) && this.c === c, frame = () => new Promise(requestAnimationFrame);
     if (!this.url.fine) await this.load("fine").catch(() => {}); if (!on() || !this.url.fine) return;
     this.warm(); const f = this.f; if (f.readyState < 2) await once(f, "loadeddata", "error");
     while (on() && (this.a.currentTime > end - 0.5 || this.swap)) await wait(60); if (!on() || this.f !== f) return; // not over the seam of the loop
@@ -112,7 +113,7 @@ class Clip {
       const v = this.a, c = this.c, end = START + c.loop; if (!v || this.phase === "still") return; const t = v.currentTime;
       if (this.phase === "in") {
         if (!c.loop) { if (t >= START - 0.03) { halt(v); if (t > START + 0.05) v.currentTime = START; return; } } // stays open, nothing left to do
-        else if (c.finish) { if (t >= end - 0.02) v.currentTime = START; }
+        else if (c.finish || films) { if (t >= end - 0.02) v.currentTime = START; }
         else if (t >= end - 0.03 && this.b && this.b.readyState > 2 && !this.swap) { this.swap = true; const n = this.b; start(n).then(() => this.shown(n, () => { n.style.opacity = 1; v.style.opacity = 0; halt(v); v.currentTime = START; this.a = n; this.b = v; this.swap = false; if (this.phase === "still") this.rest(); })).catch(() => (this.swap = false)); } // the second copy is ready at the start of the loop: no gap
         else if (t >= end + 0.12 && !this.swap) v.currentTime = START;
       } else if (t >= v.duration - 0.04 || v.ended) return this.rest();
@@ -150,7 +151,7 @@ function warm() { nearest().forEach((x, i) => (i < WARM ? x.warm() : x.cool()));
 addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; point = { x: e.clientX, y: e.clientY }; soon ||= setTimeout(() => { soon = 0; warm(); }, 80); }, { passive: true });
 async function queue() { // after the pictures: the tiny clips of all cards, then the sharp ones, nearest first. On a project page its own object goes first, then the files for its 3D mode, and cards get a sharp clip once they come near
   if (loading) return void (again = true); if (saver() || calm.matches) return; loading = true;
-  const page = [...all].some((x) => x.kind === "hero"), lane = async (size, hero) => { for (;;) { if (again && size === "fine") return; const x = nearest().find((x) => !x.got[size] && !x.url[size] && !x.off && (!hero || x.kind === "hero") && (size === "quick" || !page || x.near)); if (!x) return; x.got[size] = true; await x.load(size).catch(() => {}); } };
+  const page = [...all].some((x) => x.kind === "hero"), lane = async (size, hero) => { for (;;) { if (again && size === "fine") return; if (films && size === "quick") return; const x = nearest().find((x) => !x.got[size] && !x.url[size] && !x.off && (!hero || x.kind === "hero") && (size === "quick" || (!page && !films) || x.near)); if (!x) return; x.got[size] = true; await x.load(size).catch(() => {}); } };
   if (page) { await lane("quick", true); await lane("fine", true); if (!ahead) { ahead = true; const x = nearest().find((x) => x.kind === "hero"); if (x) await import(lib).then((m) => m.ahead(x.name)).catch(() => {}); } }
   await Promise.all([lane("quick"), lane("quick"), lane("quick")]); await lane("fine"); loading = false; if (again) { again = false; queue(); }
 }
