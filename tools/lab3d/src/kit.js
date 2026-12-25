@@ -44,8 +44,9 @@ export function frost(repeat = 8) { // bead-blasted metal, frosted glass, powder
   const t = paint(N, N, (c) => { const img = c.createImageData(N, N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let nx = -(h[y * N + ((x + 1) % N)] - h[y * N + ((x - 1 + N) % N)]) * 6, ny = -(h[((y + 1) % N) * N + x] - h[((y - 1 + N) % N) * N + x]) * 6; const l = Math.hypot(nx, ny, 1), i = (y * N + x) * 4; img.data.set([(nx / l) * 127 + 128, (ny / l) * 127 + 128, 127 / l + 128, 255], i); } c.putImageData(img, 0, 0); }, false);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat * 4, repeat * 4); return (frostTex[repeat] = t);
 }
+export const loaders = () => Promise.all([import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/libs/meshopt_decoder.module.js")]);
 export async function loadModel(url) {
-  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/libs/meshopt_decoder.module.js")]);
+  const [{ GLTFLoader }, { MeshoptDecoder }] = await loaders();
   return (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)).scene;
 }
 export function restyle(root, rules) { // rules: [{ match: /mesh name | material name/, color, metalness, ... }]

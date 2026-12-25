@@ -1,8 +1,9 @@
 // 3D mode on a project page. Loaded by the first click or drag (see clips.js). The object turns on its upright axis, as far as you like;
 // a click makes it do its thing: the lid comes off, the door opens, the gas goes. A frame is drawn only while something moves.
-import { createStage } from "./stage.js";
+import { createStage, files } from "./stage.js";
 const base = new URL("../../", import.meta.url).href, BUDGET = 2.4e6; // most pixels per frame, whatever the screen
 let stage = null;
+export const ahead = (name) => files(name, base); // clips.js calls this once the page's own clip is in, so a click opens the 3D without a wait
 export async function activate(el, step = () => {}) {
   step(0.12); stage ||= createStage(base); step(0.3); const name = el.dataset.lab, o = await stage.load(name), picture = () => { const l = [...el.querySelectorAll(".lab-still")]; return l.find((i) => i.getClientRects().length) || l[0]; }; if (name === "fridge") o.paper = true; step(0.75);
   const c = document.createElement("canvas"); c.className = "lab-canvas"; c.setAttribute("aria-hidden", "true"); el.prepend(c);

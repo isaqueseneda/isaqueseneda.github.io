@@ -4,6 +4,9 @@
 //
 //   a clip = opening (START), a loop that repeats while pointed at, closing (OUT); all in one file with a transparent background
 //   touch  = the card in the middle of the screen plays by itself
+//
+// Nobody waits for a movement: after the pictures, a tiny version of every card's clip ("quick") loads and is put ready in a paused video, so
+// pointing at a card moves it at once. Then the sharp ones follow, nearest first; one that arrives while its card moves takes over at the same moment.
 import CLIPS from "./clips.json"; import { drag } from "./drag.js"; import { lines, room } from "./lines.js";
 const START = 1.8, media = (q) => window.matchMedia(q), calm = media("(prefers-reduced-motion: reduce)"), mouse = media("(hover: hover) and (pointer: fine)");
 const saver = () => !!(navigator.connection && navigator.connection.saveData), base = new URL("../../", import.meta.url).href;
@@ -16,6 +19,19 @@ const FIT = {
   guapore: (w, h) => `translate(${0.03 * h + Math.max(0, w - 340) * 0.08}px, ${-0.08 * h}px) scale(${Math.min(1.2, Math.max(1, (w - 30) / (0.8 * h)))})`, // a little to the right, and closer where there is room
   feedpeek: (w, h, e) => (e.querySelector(".thumbtagcontainer")?.offsetHeight > 70 ? `translateY(${-0.115 * h}px)` : `translateY(${-0.035 * h}px) scale(1.09)`), // two rows of tags: the port stays above them. Elsewhere its top edge stays out of the title
 };
+const log = (...x) => window.thumbLog?.(...x), WARM = 4; // log: a local test page can listen in. // WARM: sharp videos kept ready, for the cards around the mouse
+const once = (el, ...names) => new Promise((r) => names.forEach((n) => el.addEventListener(n, r, { once: true })));
+// In Low Power Mode Safari refuses to play a video nobody clicked on. Then the tiny clip is moved along by hand, picture by picture.
+let byHand = false; const hands = new Map(), halt = (v) => { cancelAnimationFrame(hands.get(v)); hands.delete(v); v.pause(); };
+const drive = (v) => {
+  halt(v); let from = v.currentTime, since = performance.now(), set = from;
+  const f = () => {
+    if (!v.isConnected) return void hands.delete(v);
+    if (!v.seeking) { const now = performance.now(); if (Math.abs(v.currentTime - set) > 0.02) { from = v.currentTime; since = now; } v.currentTime = Math.min(from + (now - since) / 1000, v.duration); set = v.currentTime; } // a difference: the player jumped to another moment
+    hands.set(v, requestAnimationFrame(f));
+  }; hands.set(v, requestAnimationFrame(f));
+};
+const start = async (v) => { if (byHand) return drive(v); try { await v.play(); } catch (e) { if (e.name !== "NotAllowedError") throw e; byHand = true; drive(v); } };
 const all = new Set(), files = new Map(), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // how far open the scene is after t seconds (the same soft spring the renderer uses), and the reverse
@@ -25,64 +41,95 @@ const get = (file) => { if (!files.has(file)) files.set(file, fetch(file).then((
 class Clip {
   constructor(el) {
     this.el = el; this.name = el.dataset.lab; this.kind = el.classList.contains("cover") ? "hero" : el.classList.contains("cv-thumb") ? "mini" : "card"; 
-    this.want = false; this.phase = "still"; this.live = false; all.add(this);
+    this.want = false; this.phase = "still"; this.live = false; this.url = {}; this.got = {}; all.add(this);
     el.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && this.play(true)); el.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && this.play(false));
     el.addEventListener("focus", () => el.matches(":focus-visible") && this.play(true)); el.addEventListener("blur", () => this.play(false)); el.addEventListener("dragstart", (e) => e.preventDefault());
-    if (this.kind === "hero") offer(this);
+    if (this.kind === "hero") offer(this); if (mouse.matches && el.matches(":hover")) this.play(true); // the mouse was there before this file was
   }
   get still() { const l = [...this.el.querySelectorAll(".lab-still")]; return l.find((i) => i.getClientRects().length) || l[0]; } // ShieldFont has two, one per theme
   spec() { const c = CLIPS[this.name], s = this.shape(); return (document.documentElement.classList.contains("dark-mode") && c[Object.keys(c).find((k) => c[k] === s) + "Dark"]) || s; }
   shape() { // the clip made for this shape: narrow cards have their own where the picture would not fit
     const c = CLIPS[this.name], w = this.el.clientWidth, h = this.el.clientHeight; if (this.kind === "mini") return c.mini; if (w / h < 1.05 && c.tall) return c.tall; return this.kind === "hero" && w > 700 ? c.hero : c.card || c.hero;
   }
-  load() { const s = this.spec(); if (!s) return Promise.reject(new Error("no clip")); this.c = s; return get(`${base}images/3d/clips/${s.file}.${ext}?${s.v}`); }
-  make(url) { const v = document.createElement("video"); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.disablePictureInPicture = true; v.disableRemotePlayback = true; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.className = "lab-canvas lab-clip"; v.src = url; v.style.opacity = 0; this.el.prepend(v); return v; }
+  get small() { return this.kind !== "mini"; } // cards and project pages have a tiny version
+  async load(size = "fine") {
+    const s = this.spec(); if (!s) throw new Error("no clip"); this.c = s; const dir = size === "quick" ? "quick/" : /-(card|tall)$/.test(s.file) ? "light/" : "";
+    const url = await get(`${base}images/3d/clips/${dir}${s.file}.${ext}?${s.v}`); if (this.spec() !== s || this.off) return url; if (!this.url[size]) { this.url[size] = url; if (this.kind !== "mini") log(size, { name: s.file }); }
+    if (size === "quick") { if (!this.url.fine) this.q ||= this.make(url); } else warm(); return url;
+  }
+  warm() { if (this.url.fine && !this.f && !this.off) this.f = this.make(this.url.fine); }
+  cool() { if (this.f && this.phase === "still") { this.free(this.f); this.f = null; } }
+  free(v) { if (v) { halt(v); v.removeAttribute("src"); v.load(); v.remove(); } }
+  make(url) { const v = document.createElement("video"); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.disablePictureInPicture = true; v.disableRemotePlayback = true; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.className = "lab-canvas lab-clip"; v.src = url; v.style.opacity = 0; const under = [...this.el.querySelectorAll("video.lab-clip")].at(-1); under ? under.after(v) : this.el.prepend(v); return v; }
   place() { // the object in the clip goes exactly over the object in the still picture
     const e = this.el, c = this.c, o = e.getBoundingClientRect(), b = this.still.getBoundingClientRect(), z = o.width / (e.offsetWidth || o.width) || 1, sh = Math.min(b.height / z, ((b.width / z) * (this.still.naturalHeight || 1)) / (this.still.naturalWidth || 1)), h = sh / c.k, w = (h * c.w) / c.h;
     const x = (b.left + b.width / 2 - o.left) / z - e.clientLeft - w / 2, y = (b.top + b.height / 2 - o.top) / z - e.clientTop - h * c.cy; e.style.setProperty("--lab-m", Math.max(0, -y) + "px");
     if (FIT[this.name] && (this.kind === "card" || (["shieldfont", "boringphone", "barstamp", "barbadge"].includes(this.name) && this.kind === "hero"))) e.style.setProperty("--lab-fit", FIT[this.name](e.offsetWidth, h, e, c, y));
     if (this.name === "shieldfont" && this.kind !== "mini") lines(e, x + w / 2, y, h, c, this.kind);
-    for (const v of [this.a, this.b]) if (v) Object.assign(v.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+    for (const v of [this.a, this.b, this.f]) if (v) Object.assign(v.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
   }
-  play(on) { if (this.off) return; this.want = on && !calm.matches; if (this.want) this.run(); else this.stop(); }
+  play(on) { if (this.off) return; this.want = on && !calm.matches; if (on) this.asked = performance.now(); if (this.want) this.run(); else this.stop(); }
   async run() {
     if (this.phase === "loading") return; if (this.phase === "in") return;
-    if (this.phase === "out") { const h = 1 - opened(this.a.currentTime - START - this.c.loop); this.phase = "in"; return this.jump(when(Math.max(0, h))); }
-    this.phase = "loading"; let url; try { url = await this.load(); } catch (e) { this.phase = "still"; return void console.warn("clip", this.name, e); }
-    if (!this.want) return void (this.phase = "still"); if (this.a && this.url !== url) this.drop(); this.url = url; this.a ||= this.make(url); this.place(); this.watch ||= new ResizeObserver(() => this.a && this.place()); this.watch.observe(this.el);
-    this.phase = "in"; try { if (this.a.currentTime > 0.01) this.a.currentTime = 0; await this.a.play(); } catch { this.phase = "still"; return; }
-    this.shown(this.a, () => { if (this.phase === "still") return; this.a.style.opacity = 1; this.el.classList.add("lab-live"); }); this.el.classList.toggle("lab-on", this.want);
-    if (this.c.loop && !this.c.finish) { this.b ||= this.make(url); this.b.currentTime = START; this.place(); } this.tick();
+    if (this.phase === "out") { const h = 1 - opened(this.a.currentTime - START - this.c.loop); this.phase = "in"; this.jump(when(Math.max(0, h))); if (this.a === this.q) this.sharpen(); return; }
+    this.phase = "loading"; this.c = this.spec(); if (byHand && !this.q && this.url.quick) this.q = this.make(this.url.quick); this.warm(); let v = this.f?.readyState > 2 && !(byHand && this.q) ? this.f : this.q || this.f;
+    if (!v) { const size = this.small ? "quick" : "fine"; let url; try { url = await this.load(size); } catch (e) { this.phase = "still"; return void console.warn("clip", this.name, e); } if (!this.want || this.off) return void (this.phase = "still"); v = size === "quick" ? (this.q ||= this.make(url)) : (this.f ||= this.make(url)); }
+    this.a = v; this.place(); this.watch ||= new ResizeObserver(() => this.a && this.place()); this.watch.observe(this.el);
+    this.phase = "in"; try { if (v.currentTime > 0.01) v.currentTime = 0; await start(v); } catch { this.phase = "still"; return; }
+    if (this.a !== v || this.phase !== "in") return; if (byHand && v !== this.q && this.url.quick) { halt(v); this.phase = "still"; return this.run(); }
+    this.shown(v, () => { if (this.phase === "still" || this.a !== v) return; v.style.opacity = 1; this.el.classList.add("lab-live"); log("moving", { name: this.c.file, size: v === this.q ? "quick" : "fine", ms: performance.now() - this.asked, video: v }); }); this.el.classList.toggle("lab-on", this.want);
+    this.copy(); this.tick(); if (v === this.q) this.sharpen();
+  }
+  copy() { // a second copy waits at the start of the loop
+    if (!this.c.loop || this.c.finish || this.b) return; const b = (this.b = this.make(this.a.src)); b.addEventListener("loadedmetadata", () => { b.currentTime = START; }, { once: true }); this.place();
+  }
+  async sharpen() { // the sharp clip takes over from the tiny one, at the same moment of the movement
+    if (byHand) return; const q = this.a, c = this.c, end = START + c.loop, on = () => !this.off && this.phase === "in" && this.q === q && (this.a === q || this.b === q) && this.c === c, frame = () => new Promise(requestAnimationFrame);
+    if (!this.url.fine) await this.load("fine").catch(() => {}); if (!on() || !this.url.fine) return;
+    this.warm(); const f = this.f; if (f.readyState < 2) await once(f, "loadeddata", "error");
+    while (on() && (this.a.currentTime > end - 0.5 || this.swap)) await wait(60); if (!on() || this.f !== f) return; // not over the seam of the loop
+    const t = this.a.currentTime + 0.18; f.currentTime = t; await once(f, "seeked", "error"); while (on() && this.a.currentTime < t - 0.02) await frame();
+    if (!on() || this.f !== f) { f.currentTime = 0; return; } this.place();
+    const late = this.a.currentTime - f.currentTime; if (late > 0.05) { f.playbackRate = 1.5; setTimeout(() => (f.playbackRate = 1), late * 2000); } // caught up within a few frames
+    await start(f).catch(() => {}); if (!on()) { halt(f); f.currentTime = 0; return; }
+    this.shown(f, () => {
+      if (!on()) { halt(f); f.currentTime = 0; return; } const old = this.a, b = this.b; f.style.transition = "opacity .14s linear, transform 1.2s cubic-bezier(.35, .1, .2, 1)"; f.style.opacity = 1; this.a = f; this.b = null; this.copy(); log("sharp", { name: c.file, ms: performance.now() - this.asked, video: f });
+      setTimeout(() => { f.style.transition = ""; for (const v of [old, b]) if (v && v !== q) this.free(v); q.style.opacity = 0; halt(q); if (q.readyState > 0) q.currentTime = 0; }, 170);
+    });
   }
   shown(v, f) { "requestVideoFrameCallback" in v ? v.requestVideoFrameCallback(f) : setTimeout(f, 60); }
   stop() {
-    this.el.classList.remove("lab-on"); if (this.phase !== "in") return; const t = this.a.currentTime, end = START + this.c.loop; this.phase = "out"; this.a.play().catch(() => {});
+    this.el.classList.remove("lab-on"); if (this.phase !== "in") return; const t = this.a.currentTime, end = START + this.c.loop; this.phase = "out"; start(this.a).catch(() => {});
     if (t < START - 0.02) this.jump(end + when(1 - opened(t))); else if (this.c.loop && !this.c.finish) this.jump(end); this.tick(); // otherwise the closing simply follows
   }
   jump(t) { // go to another moment, with a quick cross-fade over the step
     const v = this.a, g = (this.ghost ||= Object.assign(document.createElement("canvas"), { className: "lab-canvas lab-clip" })); this.el.classList.toggle("lab-on", this.want);
     try { g.width = v.videoWidth / 2; g.height = v.videoHeight / 2; g.getContext("2d").drawImage(v, 0, 0, g.width, g.height); g.style.cssText = v.style.cssText; g.style.transition = "none"; g.style.opacity = 1; v.after(g); } catch {}
-    v.currentTime = Math.min(t, v.duration - 0.05); v.play().catch(() => {}); this.shown(v, () => { g.style.transition = "opacity .16s linear, clip-path .25s"; g.style.opacity = 0; setTimeout(() => g.style.opacity === "0" && g.remove(), 200); });
+    v.currentTime = Math.min(t, (v.duration || 1e3) - 0.05); start(v).catch(() => {}); this.shown(v, () => { g.style.transition = "opacity .16s linear, clip-path .25s"; g.style.opacity = 0; setTimeout(() => g.style.opacity === "0" && g.remove(), 200); });
   }
   tick() {
     cancelAnimationFrame(this.raf); const f = () => {
       const v = this.a, c = this.c, end = START + c.loop; if (!v || this.phase === "still") return; const t = v.currentTime;
       if (this.phase === "in") {
-        if (!c.loop) { if (t >= START - 0.03) { v.pause(); if (t > START + 0.05) v.currentTime = START; return; } } // stays open, nothing left to do
+        if (!c.loop) { if (t >= START - 0.03) { halt(v); if (t > START + 0.05) v.currentTime = START; return; } } // stays open, nothing left to do
         else if (c.finish) { if (t >= end - 0.02) v.currentTime = START; }
-        else if (t >= end - 0.03 && this.b && this.b.readyState > 2 && !this.swap) { this.swap = true; const n = this.b; n.play().then(() => this.shown(n, () => { n.style.opacity = 1; v.style.opacity = 0; v.pause(); v.currentTime = START; this.a = n; this.b = v; this.swap = false; if (this.phase === "still") this.rest(); })).catch(() => (this.swap = false)); } // the second copy is ready at the start of the loop: no gap
+        else if (t >= end - 0.03 && this.b && this.b.readyState > 2 && !this.swap) { this.swap = true; const n = this.b; start(n).then(() => this.shown(n, () => { n.style.opacity = 1; v.style.opacity = 0; halt(v); v.currentTime = START; this.a = n; this.b = v; this.swap = false; if (this.phase === "still") this.rest(); })).catch(() => (this.swap = false)); } // the second copy is ready at the start of the loop: no gap
         else if (t >= end + 0.12 && !this.swap) v.currentTime = START;
       } else if (t >= v.duration - 0.04 || v.ended) return this.rest();
       this.raf = requestAnimationFrame(f);
     }; this.raf = requestAnimationFrame(f);
   }
-  rest() { this.phase = "still"; this.el.classList.remove("lab-live", "lab-on"); for (const v of [this.a, this.b]) if (v) { v.pause(); v.style.opacity = 0; } if (this.a) this.a.currentTime = 0; if (this.want) this.run(); }
-  drop() { cancelAnimationFrame(this.raf); this.el.querySelector(".lab-lines")?.remove(); for (const v of [this.a, this.b]) if (v) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } this.ghost?.remove(); this.a = this.b = null; this.phase = "still"; this.el.classList.remove("lab-live", "lab-on"); }
+  rest() {
+    this.phase = "still"; this.el.classList.remove("lab-live", "lab-on"); for (const v of new Set([this.a, this.b, this.q, this.f])) if (v) { halt(v); v.style.opacity = 0; if (v !== this.q && v !== this.f) this.free(v); else if (v.readyState > 0) v.currentTime = 0; }
+    this.a = this.b = null; if (this.want) this.run(); else warm();
+  }
+  drop() { cancelAnimationFrame(this.raf); this.el.querySelector(".lab-lines")?.remove(); for (const v of new Set([this.a, this.b, this.q, this.f])) this.free(v); this.ghost?.remove(); this.a = this.b = this.q = this.f = null; this.url = {}; this.swap = false; this.phase = "still"; this.el.classList.remove("lab-live", "lab-on"); }
 }
 
+const lib = new URL("lab.js" + new URL(import.meta.url).search, import.meta.url).href;
 /* 3D mode on a project page: a click or a sideways drag loads it. The click also does what the object does (open, pour, spin). */
 function offer(x) {
-  const el = x.el, node = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; if (tag === "button") n.type = "button"; return n; }, open = node("button", "lab-open", "Turn it in 3D"), lib = new URL("lab.js" + new URL(import.meta.url).search, import.meta.url).href; let busy = false, lab = null, act = false, turned = 0, held = false; el.append(open);
+  const el = x.el, node = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; if (tag === "button") n.type = "button"; return n; }, open = node("button", "lab-open", "Turn it in 3D"); let busy = false, lab = null, act = false, turned = 0, held = false; el.append(open);
   const start = async () => {
     if (busy || lab) return; busy = true; const load = node("div", "lab-loading"), label = node("span", "", "Loading 3D"), bar = node("i", ""); load.setAttribute("role", "status"); load.append(label, bar); el.append(load); el.classList.add("lab-busy"); open.hidden = true;
     try { const m = await import(lib); lab = await m.activate(el, (k) => bar.style.setProperty("--k", k)); x.play(false); x.off = true; x.drop(); open.textContent = "Exit 3D"; el.classList.add("lab-3d", "lab-live"); if (act) lab.act(); else { lab.turn(turned); if (held) lab.hold(); } }
@@ -90,15 +137,22 @@ function offer(x) {
     load.remove(); el.classList.remove("lab-busy"); open.hidden = false; busy = false; act = false; turned = 0;
   };
   drag(el, { start() { held = true; lab ? lab.hold() : start(); }, move(dx, dt) { lab ? lab.move(dx, dt) : (turned += dx); }, end(threw) { held = false; lab?.release(threw); }, tap() { if (lab) lab.act(); else { act = true; start(); } } });
-  el.addEventListener("pointerenter", () => import(lib).catch(() => {}), { once: true }); // fetch the engine while they look
+  el.addEventListener("pointerenter", () => (calm.matches ? Promise.resolve() : x.load("quick")).catch(() => {}).then(() => import(lib)).catch(() => {}), { once: true }); // fetch the engine while they look, but after the movement
   open.addEventListener("click", () => { if (lab) { lab.close(); lab = null; el.classList.remove("lab-3d"); open.textContent = "Turn it in 3D"; x.off = false; } else { act = true; start(); } });
 }
 
-let loading = false, settle = 0;
-async function queue() { // fetch the clips one by one, nearest first, after the page itself is done
-  if (loading || saver() || calm.matches) return; loading = true;
-  for (;;) { const mid = innerHeight / 2, d = (x) => { const r = x.el.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - mid); }, next = [...all].filter((x) => x.near && !x.got && x.kind !== "mini").sort((a, b) => d(a) - d(b))[0]; if (!next) break; next.got = true; await next.load().catch(() => {}); }
-  loading = false;
+let loading = false, again = false, ahead = false, settle = 0, point = null, soon = 0;
+const nearest = () => { // the cards people are most likely to act on: around the mouse, or the middle of the screen
+  const p = point || { x: innerWidth / 2, y: innerHeight / 2 }, d = (x) => { const r = x.el.getBoundingClientRect(); return x.want ? -1 : Math.hypot(Math.max(r.left - p.x, 0, p.x - r.right), Math.max(r.top - p.y, 0, p.y - r.bottom)); };
+  return [...all].filter((x) => x.kind !== "mini" && x.el.offsetWidth).map((x) => [d(x), x]).sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+};
+function warm() { nearest().forEach((x, i) => (i < WARM ? x.warm() : x.cool())); }
+addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; point = { x: e.clientX, y: e.clientY }; soon ||= setTimeout(() => { soon = 0; warm(); }, 80); }, { passive: true });
+async function queue() { // after the pictures: the tiny clips of all cards, then the sharp ones, nearest first. On a project page its own object goes first, then the files for its 3D mode, and cards get a sharp clip once they come near
+  if (loading) return void (again = true); if (saver() || calm.matches) return; loading = true;
+  const page = [...all].some((x) => x.kind === "hero"), lane = async (size, hero) => { for (;;) { if (again && size === "fine") return; const x = nearest().find((x) => !x.got[size] && !x.url[size] && !x.off && (!hero || x.kind === "hero") && (size === "quick" || !page || x.near)); if (!x) return; x.got[size] = true; await x.load(size).catch(() => {}); } };
+  if (page) { await lane("quick", true); await lane("fine", true); if (!ahead) { ahead = true; const x = nearest().find((x) => x.kind === "hero"); if (x) await import(lib).then((m) => m.ahead(x.name)).catch(() => {}); } }
+  await Promise.all([lane("quick"), lane("quick"), lane("quick")]); await lane("fine"); loading = false; if (again) { again = false; queue(); }
 }
 function centre() { // no hover on touch screens: what is in the middle of the screen plays
   if (mouse.matches || calm.matches || saver()) return; const mid = innerHeight / 2; let best = null, d0 = innerHeight * 0.32;
@@ -108,6 +162,7 @@ function centre() { // no hover on touch screens: what is in the middle of the s
 const els = [...document.querySelectorAll("[data-lab]")].filter((e) => CLIPS[e.dataset.lab] && e.querySelector(".lab-still"));
 const near = new IntersectionObserver((es) => { es.forEach((e) => { const x = e.target.lab; x.near = e.isIntersecting; if (!x.near && x.want && !mouse.matches) x.play(false); }); if (ready) queue(); }, { rootMargin: "50% 0px" }); let ready = false;
 els.forEach((el) => { el.lab = new Clip(el); near.observe(el); });
-const begin = () => { ready = true; setTimeout(() => { queue(); centre(); }, 200); }; document.readyState === "complete" ? begin() : addEventListener("load", begin, { once: true });
-new MutationObserver(() => { for (const x of all) if (x.c && !x.off && x.spec() !== x.c) { x.drop(); x.c = null; x.got = false; if (x.want) x.run(); } if (ready) queue(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); // the other theme may have its own clip
+const begin = () => { ready = true; log("pictures"); queue(); centre(); };
+{ const seen = [...document.querySelectorAll(".lab-still")].filter((i) => i.offsetWidth && !i.complete && i.getBoundingClientRect().top < innerHeight); Promise.race([Promise.all(seen.map((i) => once(i, "load", "error"))), wait(5000)]).then(begin); }
+new MutationObserver(() => { for (const x of all) if (x.c && !x.off && x.spec() !== x.c) { x.drop(); x.c = null; x.got = {}; if (x.want) x.run(); } if (ready) queue(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); // the other theme may have its own clip
 addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(centre, 120); }, { passive: true });

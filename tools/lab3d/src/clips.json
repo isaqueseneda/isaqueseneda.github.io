@@ -2,7 +2,7 @@
  "boringphone": {
   "card": {
    "file": "boringphone-card",
-   "v": "d80ce0e5",
+   "v": "b0e9c07f",
    "k": 0.6,
    "cy": 0.5,
    "w": 1200,
@@ -11,7 +11,7 @@
   },
   "mini": {
    "file": "boringphone-mini",
-   "v": "88292ec7",
+   "v": "f2b2ed1b",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -20,7 +20,7 @@
   },
   "hero": {
    "file": "boringphone-hero",
-   "v": "70ec1484",
+   "v": "9edcb497",
    "k": 0.6,
    "cy": 0.5,
    "w": 1890,
@@ -31,7 +31,7 @@
  "macbook": {
   "card": {
    "file": "macbook-card",
-   "v": "04a8daf1",
+   "v": "f2ae098b",
    "k": 0.5,
    "cy": 0.57,
    "w": 1760,
@@ -40,7 +40,7 @@
   },
   "tall": {
    "file": "macbook-tall",
-   "v": "e32c739f",
+   "v": "3e263764",
    "k": 0.5,
    "cy": 0.57,
    "w": 720,
@@ -49,7 +49,7 @@
   },
   "mini": {
    "file": "macbook-mini",
-   "v": "970e7b3e",
+   "v": "898d4df5",
    "k": 0.875,
    "cy": 0.5,
    "w": 392,
@@ -58,7 +58,7 @@
   },
   "hero": {
    "file": "macbook-hero",
-   "v": "6a2971a7",
+   "v": "93b811f5",
    "k": 0.657,
    "cy": 0.5,
    "w": 1890,
@@ -67,7 +67,7 @@
   },
   "cardDark": {
    "file": "macbook-dark-card",
-   "v": "82956b90",
+   "v": "95c1288d",
    "k": 0.5,
    "cy": 0.57,
    "w": 1760,
@@ -76,7 +76,7 @@
   },
   "heroDark": {
    "file": "macbook-dark-hero",
-   "v": "4654176c",
+   "v": "2ccdf47a",
    "k": 0.657,
    "cy": 0.5,
    "w": 1890,
@@ -85,7 +85,7 @@
   },
   "miniDark": {
    "file": "macbook-dark-mini",
-   "v": "c12c0e85",
+   "v": "f3b1fa1a",
    "k": 0.875,
    "cy": 0.5,
    "w": 392,
@@ -94,7 +94,7 @@
   },
   "tallDark": {
    "file": "macbook-dark-tall",
-   "v": "a83afe09",
+   "v": "e1145da0",
    "k": 0.5,
    "cy": 0.57,
    "w": 720,
@@ -105,7 +105,7 @@
  "mysig": {
   "card": {
    "file": "mysig-card",
-   "v": "3ba633f7",
+   "v": "9817388c",
    "k": 0.55,
    "cy": 0.5225,
    "w": 1200,
@@ -114,7 +114,7 @@
   },
   "mini": {
    "file": "mysig-mini",
-   "v": "f924c063",
+   "v": "ca50f10d",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -123,7 +123,7 @@
   },
   "hero": {
    "file": "mysig-hero",
-   "v": "dcb7388b",
+   "v": "94fdcf0f",
    "k": 0.792,
    "cy": 0.5,
    "w": 1890,
@@ -134,7 +134,7 @@
  "ourice": {
   "card": {
    "file": "ourice-card",
-   "v": "9d18db60",
+   "v": "4439be44",
    "k": 0.6,
    "cy": 0.5,
    "w": 1200,
@@ -143,7 +143,7 @@
   },
   "mini": {
    "file": "ourice-mini",
-   "v": "9878229a",
+   "v": "a4d78c8f",
    "k": 0.9167,
    "cy": 0.5,
    "w": 392,
@@ -152,7 +152,7 @@
   },
   "hero": {
    "file": "ourice-hero",
-   "v": "123a54e3",
+   "v": "d1899cf7",
    "k": 0.734,
    "cy": 0.5,
    "w": 1890,
@@ -163,7 +163,7 @@
  "fridge": {
   "card": {
    "file": "fridge-card",
-   "v": "c4fe547c",
+   "v": "630153b5",
    "k": 0.58,
    "cy": 0.53,
    "w": 1200,
@@ -172,7 +172,7 @@
   },
   "mini": {
    "file": "fridge-mini",
-   "v": "b249fe52",
+   "v": "5c76866b",
    "k": 0.9583,
    "cy": 0.5,
    "w": 392,
@@ -181,7 +181,7 @@
   },
   "hero": {
    "file": "fridge-hero",
-   "v": "5b1ec03c",
+   "v": "0791f6c0",
    "k": 0.715,
    "cy": 0.5,
    "w": 1890,
@@ -192,7 +192,7 @@
  "feedpeek": {
   "card": {
    "file": "feedpeek-card",
-   "v": "ce0c61e6",
+   "v": "a0e35510",
    "k": 0.62,
    "cy": 0.55,
    "w": 1760,
@@ -201,7 +201,7 @@
   },
   "mini": {
    "file": "feedpeek-mini",
-   "v": "8148c1db",
+   "v": "f71297db",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -210,7 +210,7 @@
   },
   "hero": {
    "file": "feedpeek-hero",
-   "v": "5ecc9f0c",
+   "v": "de1ab10f",
    "k": 0.773,
    "cy": 0.5,
    "w": 2538,
@@ -221,7 +221,7 @@
  "winepopper": {
   "card": {
    "file": "winepopper-card",
-   "v": "d94567bb",
+   "v": "c95f7a68",
    "k": 0.54,
    "cy": 0.525,
    "w": 1200,
@@ -230,7 +230,7 @@
   },
   "mini": {
    "file": "winepopper-mini",
-   "v": "eb9833bc",
+   "v": "94baff31",
    "k": 0.9583,
    "cy": 0.5,
    "w": 392,
@@ -239,7 +239,7 @@
   },
   "hero": {
    "file": "winepopper-hero",
-   "v": "57d46642",
+   "v": "38d86c81",
    "k": 0.813,
    "cy": 0.5,
    "w": 1890,
@@ -250,7 +250,7 @@
  "fitting": {
   "card": {
    "file": "fitting-card",
-   "v": "86e67f58",
+   "v": "681b1b23",
    "k": 0.66,
    "cy": 0.5,
    "w": 1200,
@@ -259,7 +259,7 @@
   },
   "mini": {
    "file": "fitting-mini",
-   "v": "012a6eec",
+   "v": "364eb672",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -268,7 +268,7 @@
   },
   "hero": {
    "file": "fitting-hero",
-   "v": "29249744",
+   "v": "4079eb2b",
    "k": 0.797,
    "cy": 0.5,
    "w": 1890,
@@ -279,7 +279,7 @@
  "vibe": {
   "card": {
    "file": "vibe-card",
-   "v": "d071bda2",
+   "v": "2013ea26",
    "k": 0.495,
    "cy": 0.5,
    "w": 1200,
@@ -290,7 +290,7 @@
  "guapore": {
   "card": {
    "file": "guapore-card",
-   "v": "84c2b41c",
+   "v": "1a56d5bd",
    "k": 0.58,
    "cy": 0.5,
    "w": 1200,
@@ -299,7 +299,7 @@
   },
   "mini": {
    "file": "guapore-mini",
-   "v": "fdb70be1",
+   "v": "2e34ad56",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -310,7 +310,7 @@
  "myhangs": {
   "mini": {
    "file": "myhangs-mini",
-   "v": "8e97bc2f",
+   "v": "8addc09e",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -319,7 +319,7 @@
   },
   "hero": {
    "file": "myhangs-hero",
-   "v": "f72f197f",
+   "v": "d3948359",
    "k": 0.792,
    "cy": 0.5,
    "w": 1890,
@@ -330,7 +330,7 @@
  "shieldfont": {
   "card": {
    "file": "shieldfont-card",
-   "v": "42660abf",
+   "v": "23b496f1",
    "k": 0.55,
    "cy": 0.53,
    "w": 1760,
@@ -339,7 +339,7 @@
   },
   "hero": {
    "file": "shieldfont-hero",
-   "v": "d847bc1f",
+   "v": "b38a57e0",
    "k": 0.56,
    "cy": 0.5,
    "w": 2538,
@@ -348,7 +348,7 @@
   },
   "mini": {
    "file": "shieldfont-mini",
-   "v": "e1295714",
+   "v": "c88daad8",
    "k": 0.9583,
    "cy": 0.5,
    "w": 392,
@@ -357,7 +357,7 @@
   },
   "cardDark": {
    "file": "shieldfont-dark-card",
-   "v": "dcc540df",
+   "v": "dbf57a49",
    "k": 0.55,
    "cy": 0.53,
    "w": 1760,
@@ -366,7 +366,7 @@
   },
   "heroDark": {
    "file": "shieldfont-dark-hero",
-   "v": "572d5408",
+   "v": "33ab8d0c",
    "k": 0.56,
    "cy": 0.5,
    "w": 2538,
@@ -375,7 +375,7 @@
   },
   "miniDark": {
    "file": "shieldfont-dark-mini",
-   "v": "0d07616b",
+   "v": "30c1e7f3",
    "k": 0.9583,
    "cy": 0.5,
    "w": 392,
@@ -386,7 +386,7 @@
  "pringheels": {
   "card": {
    "file": "pringheels-card",
-   "v": "9739894a",
+   "v": "7acfb12f",
    "k": 0.51,
    "cy": 0.5,
    "w": 1760,
@@ -395,7 +395,7 @@
   },
   "hero": {
    "file": "pringheels-hero",
-   "v": "45fcac11",
+   "v": "e0ab1399",
    "k": 0.58,
    "cy": 0.5,
    "w": 2538,
@@ -404,7 +404,7 @@
   },
   "cardDark": {
    "file": "pringheels-dark-card",
-   "v": "4aae20e8",
+   "v": "3d046416",
    "k": 0.51,
    "cy": 0.5,
    "w": 1760,
@@ -413,7 +413,7 @@
   },
   "heroDark": {
    "file": "pringheels-dark-hero",
-   "v": "345ba4ac",
+   "v": "87abc2c6",
    "k": 0.58,
    "cy": 0.5,
    "w": 2538,
@@ -424,7 +424,7 @@
  "barstamp": {
   "card": {
    "file": "barstamp-card",
-   "v": "dedac71a",
+   "v": "f49477a2",
    "k": 0.54,
    "cy": 0.5,
    "w": 1760,
@@ -433,7 +433,7 @@
   },
   "cardDark": {
    "file": "barstamp-dark-card",
-   "v": "8ea386a6",
+   "v": "8616a1c9",
    "k": 0.54,
    "cy": 0.5,
    "w": 1760,
@@ -442,7 +442,7 @@
   },
   "heroDark": {
    "file": "barstamp-dark-hero",
-   "v": "9dad85dc",
+   "v": "0526d939",
    "k": 0.715,
    "cy": 0.5,
    "w": 2538,
@@ -451,7 +451,7 @@
   },
   "miniDark": {
    "file": "barstamp-dark-mini",
-   "v": "4b1905eb",
+   "v": "587e094f",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -460,7 +460,7 @@
   },
   "hero": {
    "file": "barstamp-hero",
-   "v": "30bf7bcd",
+   "v": "f17b9e6e",
    "k": 0.715,
    "cy": 0.5,
    "w": 2538,
@@ -469,7 +469,7 @@
   },
   "mini": {
    "file": "barstamp-mini",
-   "v": "96fbab60",
+   "v": "972dd0c8",
    "k": 1,
    "cy": 0.5,
    "w": 392,
@@ -480,7 +480,7 @@
  "barbadge": {
   "card": {
    "file": "barbadge-card",
-   "v": "13212d70",
+   "v": "f7dd8129",
    "k": 0.54,
    "cy": 0.5,
    "w": 1760,
@@ -489,7 +489,7 @@
   },
   "cardDark": {
    "file": "barbadge-dark-card",
-   "v": "faf57567",
+   "v": "cca7995c",
    "k": 0.54,
    "cy": 0.5,
    "w": 1760,
@@ -498,7 +498,7 @@
   },
   "heroDark": {
    "file": "barbadge-dark-hero",
-   "v": "18e5963d",
+   "v": "919d2d1a",
    "k": 0.715,
    "cy": 0.5,
    "w": 2538,
@@ -507,7 +507,7 @@
   },
   "miniDark": {
    "file": "barbadge-dark-mini",
-   "v": "e57e74eb",
+   "v": "8bf813de",
    "k": 0.9167,
    "cy": 0.5,
    "w": 392,
@@ -516,7 +516,7 @@
   },
   "hero": {
    "file": "barbadge-hero",
-   "v": "e4994a04",
+   "v": "94831817",
    "k": 0.715,
    "cy": 0.5,
    "w": 2538,
@@ -525,7 +525,7 @@
   },
   "mini": {
    "file": "barbadge-mini",
-   "v": "23257fe9",
+   "v": "a886e288",
    "k": 0.9167,
    "cy": 0.5,
    "w": 392,

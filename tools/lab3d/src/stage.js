@@ -1,7 +1,7 @@
 // One WebGL renderer for the whole page. It draws each object off screen and copies the picture into that card's own canvas,
 // so a page with a dozen objects still uses a single graphics context (phones allow only a few).
 import * as THREE from "three";
-import { environments } from "./kit.js";
+import { environments, loaders } from "./kit.js";
 let photo = null; export const usePhoto = async () => { photo ||= await import("./photo.js"); photo.keepStudios(); }; // render.js only
 
 const OBJECTS = {
@@ -9,6 +9,16 @@ const OBJECTS = {
   ourice: () => import("./objects/ourice.js"), barstamp: () => import("./objects/barcv.js").then((m) => m.stamp), barbadge: () => import("./objects/barcv.js").then((m) => m.badge), fridge: () => import("./objects/fridge.js"), feedpeek: () => import("./objects/ipad.js"),
   winepopper: () => import("./objects/winepopper.js"), fitting: () => import("./objects/fitting.js"), vibe: () => import("./objects/vibe.js"), shieldfont: () => import("./objects/shieldfont.js"), guapore: () => import("./objects/guapore.js"), pringheels: () => import("./objects/pringheels.js"),
 };
+// The pictures and models each object asks for, fetched ahead into the browser's cache. A name missing here only means that file loads at the click.
+const lab = (...l) => l.map((f) => "lab/" + f), FILES = {
+  boringphone: [...["cover-screen", "main-screen", "keys", "print-inside", "sticker", "battery", "side-left", "side-right", "pcb-lid", "pcb-base", "flex-bottom"].map((f) => f + ".webp"), ...["title", "won", "head", "tail", "party", "000", "999"].map((f) => `snake-${f}.png`)].map((f) => "boring-phone/" + f),
+  macbook: lab("macbook.glb", "megatable-screen.webp", "megatable-class.webp", "megatable-class-dark.webp", "megatable-screen-dark.webp", "megatable-lesson.webp"), mysig: lab("mysig-screen.webp"), myhangs: lab("myhangs-screen.webp"), ourice: lab("ice-this.webp", "ice-our.webp", "ice-ice.webp", "ice-views.webp", "ice-height.webp"),
+  barstamp: lab("barxp-words.png"), barbadge: lab("barxp-words.png"), fridge: lab("heineken-word.webp"), feedpeek: lab("ipad.glb", "feedpeek-screen.webp"), winepopper: lab("wp-mark.webp"), fitting: lab("fitting.glb"), shieldfont: lab("shieldfont-back.webp", "shieldfont-ink.webp"),
+};
+export async function files(name, base) {
+  const list = FILES[name] || []; await OBJECTS[name](); if (list.some((f) => f.endsWith(".glb"))) await loaders();
+  await Promise.all(list.map((f) => fetch(`${base}images/3d/${f}`).then((r) => r.blob())));
+}
 const FOV = 24, HALF = Math.tan((FOV * Math.PI) / 360), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 const mix = THREE.MathUtils.lerp, tmpQ = new THREE.Quaternion(), ONE = new THREE.Quaternion();
 
