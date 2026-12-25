@@ -451,7 +451,7 @@ html.dark-mode .lab-still.only-light {
 }
 
 .cv-thumb.lab-on .lab-clip {
-  clip-path: inset(var(--lab-m, 0) 0 round 4px);
+  clip-path: inset(var(--lab-m, 0) 0 var(--lab-n, 0) round 4px);
 }
 
 [data-lab] {

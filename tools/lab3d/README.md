@@ -32,3 +32,5 @@ Two halves of the clips can render side by side if each has its own `LAB_WORK`.
 `measure.mjs` tests speed, hovering, touch, two fingers, 3D mode and the About page in a hidden Chrome. `slim.mjs` shrinks original models into `images/3d/lab/*.glb`; the originals are too heavy for this repo and are kept outside it.
 
 Credits (CC BY 4.0, also in tiny print at the bottom of the About page only): MacBook Pro by jackbaeten, iPad Pro by eltayerkebulan. The phone is described in `tools/boring-phone`.
+
+**Path traced cards (Boring Phone, Our Ice, Bar Experience, Pringheels).** Their homepage clips, About thumbnails and resting pictures come from the Blender renders made for s-a.website (`tools/thumbs3d` in that repo), without the studio backdrop. `python3 place.py <folder>` puts the frames where the old picture stood, then `encode.mjs` and `phone.py` as usual. Do not run `render.mjs clips` or `stills` for these cards: that would bring the old look back. Their project pages still use the clips from `render.mjs`.
