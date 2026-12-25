@@ -13,9 +13,13 @@ const saver = () => !!(navigator.connection && navigator.connection.saveData), b
 const safari = /apple/i.test(navigator.vendor || ""), ext = films ? "bin" : safari ? "mov" : "webm"; // Safari and all iPhone browsers want HEVC for transparent video, the others VP9; phones get files of their own (film.js)
 // What an opened object still does to suit the width of its card (w and h: card and clip, in pixels). render.mjs draws for the narrowest, 333 px.
 const toEdge = (w, h, e, c, top) => `translateY(${Math.max(0, e.clientHeight - top - h)}px)`; // on phones the project page is taller than the clip: down to the bottom edge
+const narrowCV = (w, h, H, top) => { // project page on phones, tablets and narrow windows: the name and the whole badge fit the width, the paper runs off the bottom
+  const s = Math.min(1, w / (0.86 * h)); return `translate(${Math.min(0, w / 2 - 0.46 * h * s)}px, ${Math.max(0.14 * h - ((1 - s) * h) / 2, H - top - (h * (1 + s)) / 2)}px) scale(${s})`;
+};
 const FIT = {
   shieldfont: (w, h, e, c, top) => { const { x, y, s } = room(w, h, c, top, e.clientHeight); return `translate(${x}px, ${y}px) scale(${s})`; }, // room for the lines YOU READ and AI READS (lines.js)
-  boringphone: toEdge, barstamp: toEdge, barbadge: (w, h, e, c, top) => (/card$/.test(c.file) ? `translateY(${Math.max(0.14 * h, e.clientHeight - top - h)}px)` : toEdge(w, h, e, c, top)), // on a card the CV opens below the title
+  pringheels: (w, h, e, c) => (e.matches(".hero-3d") ? `scale(${Math.min(1, w / (1.4 * h * c.k))})` : "none"), // project page on a phone: the whole shoe fits the width
+  boringphone: toEdge, barstamp: toEdge, barbadge: (w, h, e, c, top) => (/card$/.test(c.file) && e.matches(".hero-3d") ? narrowCV(w, h, e.clientHeight, top) : /card$/.test(c.file) ? `translateY(${Math.max(0.14 * h, e.clientHeight - top - h)}px)` : toEdge(w, h, e, c, top)), // on a card the CV opens below the title
   guapore: (w, h) => `translate(${0.03 * h + Math.max(0, w - 340) * 0.08}px, ${-0.08 * h}px) scale(${Math.min(1.2, Math.max(1, (w - 30) / (0.8 * h)))})`, // a little to the right, and closer where there is room
   feedpeek: (w, h, e) => (e.querySelector(".thumbtagcontainer")?.offsetHeight > 70 ? `translateY(${-0.115 * h}px)` : `translateY(${-0.035 * h}px) scale(1.09)`), // two rows of tags: the port stays above them. Elsewhere its top edge stays out of the title
 };
@@ -49,7 +53,7 @@ class Clip {
   get still() { const l = [...this.el.querySelectorAll(".lab-still")]; return l.find((i) => i.getClientRects().length) || l[0]; } // ShieldFont has two, one per theme
   spec() { const c = CLIPS[this.name], s = this.shape(); return (document.documentElement.classList.contains("dark-mode") && c[Object.keys(c).find((k) => c[k] === s) + "Dark"]) || s; }
   shape() { // the clip made for this shape: narrow cards have their own where the picture would not fit
-    const c = CLIPS[this.name], w = this.el.clientWidth, h = this.el.clientHeight; if (this.kind === "mini") return c.mini; if (w / h < 1.05 && c.tall) return c.tall; return this.kind === "hero" && w > 700 ? c.hero : c.card || c.hero;
+    const c = CLIPS[this.name], w = this.el.clientWidth, h = this.el.clientHeight; if (this.kind === "mini") return c.mini; if (w / h < 1.05 && c.tall) return c.tall; return this.kind === "hero" && w > (this.name === "barbadge" ? Math.max(700, 1.36 * h) : 700) ? c.hero : c.card || c.hero; // the wide CV needs 1.36 times its height, or the badge is cut off
   }
   get small() { return this.kind !== "mini" && !films; } // cards and project pages have a tiny version, except on phones: there one small file does it all
   async load(size = "fine") {
@@ -66,7 +70,7 @@ class Clip {
     const e = this.el, c = this.c, o = e.getBoundingClientRect(), b = this.still.getBoundingClientRect(), z = o.width / (e.offsetWidth || o.width) || 1, sh = Math.min(b.height / z, ((b.width / z) * (this.still.naturalHeight || 1)) / (this.still.naturalWidth || 1)), h = sh / c.k, w = (h * c.w) / c.h;
     const x = (b.left + b.width / 2 - o.left) / z - e.clientLeft - w / 2, y = (b.top + b.height / 2 - o.top) / z - e.clientTop - h * c.cy; e.style.setProperty("--lab-m", Math.max(0, -y) + "px"); e.style.setProperty("--lab-n", Math.max(0, y + h - e.clientHeight) + "px"); // what sticks out above and below
    
-    if (FIT[this.name] && (this.kind === "card" || (["shieldfont", "boringphone", "barstamp", "barbadge"].includes(this.name) && this.kind === "hero"))) e.style.setProperty("--lab-fit", FIT[this.name](e.offsetWidth, h, e, c, y));
+    if (FIT[this.name] && (this.kind === "card" || (["shieldfont", "boringphone", "barstamp", "barbadge", "pringheels"].includes(this.name) && this.kind === "hero"))) e.style.setProperty("--lab-fit", FIT[this.name](e.offsetWidth, h, e, c, y));
     if (this.name === "shieldfont" && this.kind !== "mini") lines(e, x + w / 2, y, h, c, this.kind);
     for (const v of [this.a, this.b, this.f]) if (v) Object.assign(v.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
   }
@@ -76,6 +80,7 @@ class Clip {
     if (this.phase === "out") { const h = 1 - opened(this.a.currentTime - START - this.c.loop); this.phase = "in"; this.jump(when(Math.max(0, h))); if (this.a === this.q) this.sharpen(); return; }
     this.phase = "loading"; this.c = this.spec(); if (byHand && !this.q && this.url.quick) this.q = this.make(this.url.quick); this.warm(); let v = this.f?.readyState > 2 && !(byHand && this.q) ? this.f : this.q || this.f;
     if (!v) { const size = this.small ? "quick" : "fine"; let url; try { url = await this.load(size); } catch (e) { this.phase = "still"; return void console.warn("clip", this.name, e); } if (!this.want || this.off) return void (this.phase = "still"); v = size === "quick" ? (this.q ||= this.make(url)) : (this.f ||= this.make(url)); }
+    const i = this.still; if (i && !i.naturalWidth) { if (!i.complete) await once(i, "load", "error"); if (!i.naturalWidth || !this.want || this.off) return void (this.phase = "still"); } // the clip came before the still picture: without its size there is no place to put the clip
     this.a = v; this.place(); this.watch ||= new ResizeObserver(() => this.a && this.place()); this.watch.observe(this.el);
     this.phase = "in"; try { if (v.currentTime > 0.01) v.currentTime = 0; await start(v); } catch { this.phase = "still"; return; }
     if (this.a !== v || this.phase !== "in") return; if (byHand && v !== this.q && this.url.quick) { halt(v); this.phase = "still"; return this.run(); }

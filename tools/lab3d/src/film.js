@@ -17,7 +17,7 @@ export function film(url) {
   const ready = fetch(url).then((r) => r.arrayBuffer()).then((all) => { const n = new DataView(all).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(all, 4, n))); let a = 0; h.at = h.sizes.map((s) => (a += s) - s); h.data = new Uint8Array(all, 4 + n); h.key = new Set(h.keys); clip = h; v.width = h.w; v.height = h.h; });
   const clear = () => { for (const { f } of frames) f.close(); frames = []; flushed = false; if (dec && dec.state !== "closed") dec.close(); dec = null; };
   const seek = (i) => { // start decoding at the last key picture before frame i
-    clear(); want = null; skip = i; next = clip.keys.filter((k) => k <= i).at(-1) ?? 0; due = 0;
+    clear(); want = null; shown = skip = i; /* the new time counts at once: otherwise clips.js sees the old one, jumps again every frame and nothing is ever decoded */ next = clip.keys.filter((k) => k <= i).at(-1) ?? 0; due = 0;
     dec = new VideoDecoder({ output: (f) => { const i = Math.round((f.timestamp / 1e6) * clip.fps); if (i < skip) return f.close(); skip = 0; frames.push({ i, f }); }, error: (e) => { console.warn("clip", e); clear(); if (on && !dead && broken++ < 3) seek(shown); } }); // the phone can take the decoder away (another app, screen off)
     dec.configure({ codec: clip.codec, codedWidth: clip.w, codedHeight: clip.h * 2, description: Uint8Array.from(atob(clip.avcc), (x) => x.charCodeAt(0)), optimizeForLatency: true }); feed();
   };
