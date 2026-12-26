@@ -19,7 +19,7 @@ const narrowCV = (w, h, H, top) => { // project page on phones, tablets and narr
 const FIT = {
   shieldfont: (w, h, e, c, top) => { const hero = c.file.endsWith("hero"), [mid, left, right] = hero ? [940, 585, 1224] : [880, 562, 1126], u = h / 800, s = Math.min(1, (w - 28) / ((right - left) * u)); return `translate(${Math.max(hero ? 0 : w / 2 - 32 - 0.34 * h, 0, 14 - w / 2 + (mid - left) * u * s)}px, ${Math.max(0, e.clientHeight - top - (h * (1 + s)) / 2)}px) scale(${s})`; }, // phones: smaller, so the curl and the dark card are both in view (left and right: their edges, in 1/800 of the clip's height)
   pringheels: (w, h, e, c) => (e.matches(".hero-3d") ? `scale(${Math.min(1, w / (1.4 * h * c.k))})` : "none"), // project page on a phone: the whole shoe fits the width
-  boringphone: toEdge, barstamp: toEdge, barbadge: (w, h, e, c, top) => (/card$/.test(c.file) && e.matches(".hero-3d") ? narrowCV(w, h, e.clientHeight, top) : /card$/.test(c.file) ? `translateY(${Math.max(0.14 * h, e.clientHeight - top - h)}px)` : toEdge(w, h, e, c, top)), // on a card the CV opens below the title
+  boringphone: toEdge, macbook: (w, h, e, c, top) => (e.matches(".hero-3d") ? toEdge(w, h, e, c, top) : "none"), barstamp: toEdge, barbadge: (w, h, e, c, top) => (/card$/.test(c.file) && e.matches(".hero-3d") ? narrowCV(w, h, e.clientHeight, top) : /card$/.test(c.file) ? `translateY(${Math.max(0.14 * h, e.clientHeight - top - h)}px)` : toEdge(w, h, e, c, top)), // on a card the CV opens below the title
   guapore: (w, h) => `translate(${0.03 * h + Math.max(0, w - 340) * 0.08}px, ${-0.08 * h}px) scale(${Math.min(1.2, Math.max(1, (w - 30) / (0.8 * h)))})`, // a little to the right, and closer where there is room
   feedpeek: (w, h, e) => (e.querySelector(".thumbtagcontainer")?.offsetHeight > 70 ? `translateY(${-0.115 * h}px)` : `translateY(${-0.035 * h}px) scale(1.09)`), // two rows of tags: the port stays above them. Elsewhere its top edge stays out of the title
 };
@@ -71,7 +71,7 @@ class Clip {
     const e = this.el, c = this.c, o = e.getBoundingClientRect(), b = this.still.getBoundingClientRect(), z = o.width / (e.offsetWidth || o.width) || 1, sh = Math.min(b.height / z, ((b.width / z) * (this.still.naturalHeight || 1)) / (this.still.naturalWidth || 1)), h = sh / c.k, w = (h * c.w) / c.h;
     const x = (b.left + b.width / 2 - o.left) / z - e.clientLeft - w / 2, y = (b.top + b.height / 2 - o.top) / z - e.clientTop - h * c.cy; e.style.setProperty("--lab-m", Math.max(0, -y) + "px"); e.style.setProperty("--lab-n", Math.max(0, y + h - e.clientHeight) + "px"); // what sticks out above and below
    
-    if (FIT[this.name] && (this.kind === "card" || (["shieldfont", "boringphone", "barstamp", "barbadge", "pringheels"].includes(this.name) && this.kind === "hero"))) e.style.setProperty("--lab-fit", FIT[this.name](e.offsetWidth, h, e, c, y));
+    if (FIT[this.name] && (this.kind === "card" || (["shieldfont", "boringphone", "macbook", "barstamp", "barbadge", "pringheels"].includes(this.name) && this.kind === "hero"))) e.style.setProperty("--lab-fit", FIT[this.name](e.offsetWidth, h, e, c, y));
     for (const v of [this.a, this.b, this.f]) if (v) Object.assign(v.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
   }
   freeze(t) { // the 3D mode lies over the clip: it waits at moment t (seconds), and freeze() without a moment lets it go on
