@@ -75,7 +75,7 @@ class Clip {
     for (const v of [this.a, this.b, this.f]) if (v) Object.assign(v.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
   }
   freeze(t) { // the 3D mode lies over the clip: it waits at moment t (seconds), and freeze() without a moment lets it go on
-    this.lock = t !== undefined; if (this.phase !== "in" || !this.a) return; if (this.lock) { if (!t) return; for (const v of [this.a, this.b]) if (v) halt(v); this.a.currentTime = t; } else start(this.a).catch(() => {});
+    this.lock = t !== undefined; if (this.phase !== "in" || !this.a) return; if (this.lock) { if (!t) return; for (const v of [this.a, this.b]) if (v) halt(v); this.a.currentTime = t; } else if (this.c.loop || this.a.currentTime < START - 0.05) start(this.a).catch(() => {}); // without a loop it stays open, or it would run on and shut
   }
   play(on) { if (this.off || this.lock) return; this.want = on && (this.kind === "hero" || !calm.matches); if (on) this.asked = performance.now(); if (this.want) this.run(); else this.stop(); }
   async run() {
@@ -97,6 +97,10 @@ class Clip {
     if (byHand || films) return; const q = this.a, c = this.c, end = START + c.loop, on = () => !this.off && this.phase === "in" && this.q === q && (this.a === q || this.b === q) && this.c === c, frame = () => new Promise(requestAnimationFrame);
     if (!this.url.fine) await this.load("fine").catch(() => {}); if (!on() || !this.url.fine) return;
     this.warm(); const f = this.f; if (f.readyState < 2) await once(f, "loadeddata", "error");
+    if (!c.loop) { // it stands still once it is open: the sharp picture simply comes over the tiny one
+      while (on() && this.a.currentTime < START) await wait(30); if (!on() || this.f !== f) return; f.currentTime = START + 0.01; await once(f, "seeked", "error"); await frame(); await frame(); if (!on() || this.f !== f) { f.currentTime = 0; return; }
+      this.a = f; this.place(); f.style.transition = "opacity .14s linear"; f.style.opacity = 1; log("sharp", { name: c.file, ms: performance.now() - this.asked, video: f }); return void setTimeout(() => { f.style.transition = ""; q.style.opacity = 0; halt(q); if (q.readyState > 0) q.currentTime = 0; }, 170);
+    }
     while (on() && (this.a.currentTime > end - 0.5 || this.swap)) await wait(60); if (!on() || this.f !== f) return; // not over the seam of the loop
     const t = this.a.currentTime + 0.18 * (this.a.playbackRate || 1); f.currentTime = t; await once(f, "seeked", "error"); while (on() && this.a.currentTime < t - 0.02) await frame();
     if (!on() || this.f !== f) { f.currentTime = 0; return; } this.place();
@@ -124,7 +128,7 @@ class Clip {
     cancelAnimationFrame(this.raf); const f = () => {
       const v = this.a, c = this.c, end = START + c.loop; if (!v || this.phase === "still") return; const t = v.currentTime; this.pace();
       if (this.phase === "in") {
-        if (!c.loop) { if (t >= START - 0.03) { halt(v); if (t > START + 0.05) v.currentTime = START; return; } } // stays open, nothing left to do
+        if (!c.loop) { if (t >= START - 0.03) { halt(v); v.currentTime = START + 0.01; return; } } // stays open, nothing left to do
         else if (c.finish || films) { if (t >= end - 0.02) v.currentTime = START; }
         else if (t >= end - 0.03 && this.b && this.b.readyState > 2 && !this.swap) { this.swap = true; const n = this.b; start(n).then(() => this.shown(n, () => { n.style.opacity = 1; v.style.opacity = 0; halt(v); v.currentTime = START; this.a = n; this.b = v; this.swap = false; if (this.phase === "still") this.rest(); })).catch(() => (this.swap = false)); } // the second copy is ready at the start of the loop: no gap
         else if (t >= end + 0.12 && !this.swap) v.currentTime = START;

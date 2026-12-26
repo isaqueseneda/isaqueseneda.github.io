@@ -12,13 +12,13 @@ function load(r, light) { // light: the same pictures, 432 px high
 
 // Decodes one group of pictures at a time (a group starts with a key picture) and keeps the latest ones, so turning back and forth costs nothing.
 function reader(w, h) {
-  const kept = new Map(), most = Math.max(24, Math.min(h < 500 ? 240 : 90, Math.floor(1.3e8 / (w * h * 4)))), spare = []; let dec = null, of = "", busy = false, want = [], dead = false, wrong = 0, then = () => {};
-  const put = (key, f) => { let c = kept.get(key); if (!c) { c = spare.pop() || Object.assign(document.createElement("canvas"), { width: w, height: h }); c.ctx ||= c.getContext("2d"); } print(c.ctx, f, w, h); kept.delete(key); kept.set(key, c); while (kept.size > most) { const k = kept.keys().next().value; spare.push(kept.get(k)); kept.delete(k); } };
+  const kept = new Map(), most = Math.max(24, Math.min(h < 500 ? 240 : 90, Math.floor(1.3e8 / (w * h * 4)))), spare = []; let dec = null, onof = 0, of = "", busy = false, want = [], dead = false, wrong = 0, then = () => {};
+  const put = (key, f, on) => { let c = kept.get(key); if (!c) { c = spare.pop() || Object.assign(document.createElement("canvas"), { width: w, height: h }); c.ctx ||= c.getContext("2d"); } print(c.ctx, f, w, h, on); kept.delete(key); kept.set(key, c); while (kept.size > most) { const k = kept.keys().next().value; spare.push(kept.get(k)); kept.delete(k); } };
   const work = async () => {
     if (busy || dead) return; const job = want.shift(); if (!job) return; busy = true; const { file: f, g } = job;
     try {
-      if (!dec || dec.state === "closed") { of = ""; dec = new VideoDecoder({ output: (p) => { try { if (!dead) put(`${of}:${Math.round(p.timestamp / 1000)}`, p); } finally { p.close(); } }, error: (e) => console.warn("turn", e) }); }
-      if (of !== f.name) { dec.configure({ codec: f.codec, codedWidth: w, codedHeight: h * 2, description: Uint8Array.from(atob(f.avcc), (x) => x.charCodeAt(0)), optimizeForLatency: true }); of = f.name; }
+      if (!dec || dec.state === "closed") { of = ""; dec = new VideoDecoder({ output: (p) => { try { if (!dead) put(`${of}:${Math.round(p.timestamp / 1000)}`, p, onof); } finally { p.close(); } }, error: (e) => console.warn("turn", e) }); }
+      if (of !== f.name) { dec.configure({ codec: f.codec, codedWidth: w, codedHeight: h * 2, description: Uint8Array.from(atob(f.avcc), (x) => x.charCodeAt(0)), optimizeForLatency: true }); of = f.name; onof = f.on; }
       for (let i = g * f.gop; i < Math.min(f.sizes.length, (g + 1) * f.gop); i++) dec.decode(new EncodedVideoChunk({ type: i % f.gop ? "delta" : "key", timestamp: i * 1000, data: f.data[i] }));
       await dec.flush(); wrong = 0;
     } catch (e) { if (!dead && ++wrong > 3) console.warn("turn", e); if (dec?.state !== "closed") try { dec.close(); } catch {} dec = null; if (wrong > 3) want = []; else want.unshift(job); }
