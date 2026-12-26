@@ -256,6 +256,11 @@ img {
   transition: transform 1.2s cubic-bezier(0.35, 0.1, 0.2, 1);
 }
 
+/* A tapped object opens in 0.9 s: it slides along in the same time. */
+.hero-3d .lab-clip {
+  transition: transform 0.7s cubic-bezier(0.35, 0.1, 0.2, 1);
+}
+
 .thumb.lab-on .lab-clip,
 .hero-3d.lab-on .lab-clip {
   transform: var(--lab-fit, none);
@@ -267,55 +272,6 @@ img {
 
 .cv-thumb[data-lab="shieldfont"] {
   --cv-h: 46px;
-}
-
-/* ShieldFont, opened: the film's lines YOU READ and AI READS (tools/lab3d/src/lines.js), drawn in once the sheet has peeled. */
-.lab-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.12s linear;
-}
-
-.lab-lines .w {
-  fill: currentColor;
-  opacity: 0.55;
-}
-
-.lab-lines .l {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 0.6;
-  opacity: 0.5;
-}
-
-.lab-lines .on-card {
-  stroke: #eee;
-}
-
-.lab-lines .m {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 8;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-.lab-on .lab-lines {
-  opacity: 1;
-  transition: opacity 0.25s linear 0.65s;
-}
-
-.lab-on .lab-lines .m {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.5s ease-out 0.75s;
-}
-
-.lab-3d .lab-lines {
-  display: none;
 }
 
 .thumb.evolutionary {
@@ -428,6 +384,12 @@ html.dark-mode .lab-still.only-light {
   visibility: hidden;
 }
 
+/* 3D mode over a clip: the clip waits unseen underneath (twist.js). */
+.lab-under .lab-clip,
+.lab-under .lab-still {
+  visibility: hidden;
+}
+
 /* The poster comes up behind this title: the title inverts against whatever is behind it (needs a solid card colour). */
 .thumb[data-lab="guapore"] {
   background-color: #fff;
@@ -460,6 +422,10 @@ html.dark-mode .lab-still.only-light {
 }
 
 /* In 3D mode, a sideways swipe turns the object; up and down still scrolls the page. */
+.hero-3d[data-lab] {
+  touch-action: pan-y; /* from the first swipe on, not only once 3D is open */
+}
+
 .lab-3d {
   touch-action: pan-y;
   -webkit-user-select: none;
@@ -475,27 +441,36 @@ html.dark-mode .lab-still.only-light {
 }
 
 .lab-open {
-  font: inherit;
-  font-size: 12px;
-  line-height: 1;
-  text-transform: uppercase;
-  padding: 10px 12px;
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-left: -28px;
+  padding: 0;
+  font-family: inherit;
   color: #000;
   background: #f2f2f2;
   border: 0;
-  border-radius: 0;
+  border-radius: 50%;
   cursor: url("../images/cursor-link.png") 53 53, pointer;
 }
 
-.lab-open {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 2;
+.lab-open svg {
+  display: block;
+  pointer-events: none;
 }
 
 .lab-open:hover {
-  background: #d2d2d2;
+  background: #fff;
+}
+
+.lab-open[aria-pressed="true"] {
+  color: #fff;
+  background: #000;
 }
 
 .lab-open:focus-visible {
@@ -503,27 +478,38 @@ html.dark-mode .lab-still.only-light {
   outline-offset: 2px;
 }
 
-/* While the 3D loads, the picture stays and a thin bar runs underneath it. */
-.lab-loading {
+/* While the 3D loads, a ring around the button fills. */
+.lab-open::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(currentColor calc(var(--k, 0) * 360deg), rgba(128, 128, 128, 0.35) 0);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.lab-open.lab-wait::before {
+  color: #000;
+  opacity: 1;
+}
+
+html.dark-mode .lab-open.lab-wait::before {
+  color: #fff;
+}
+
+.lab-note {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 24px;
+  bottom: 92px;
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  text-align: center;
   font-size: 12px;
   text-transform: uppercase;
   pointer-events: none;
-}
-
-.lab-loading i {
-  width: 180px;
-  height: 2px;
-  background: linear-gradient(currentColor, currentColor) left / calc(var(--k, 0) * 100%) 100% no-repeat, rgba(128, 128, 128, 0.35);
-  transition: background-size 0.5s;
 }
 
 /* About page: the same objects, small. */

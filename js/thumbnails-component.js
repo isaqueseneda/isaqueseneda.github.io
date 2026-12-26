@@ -18,7 +18,7 @@ function getCurrentPage() {
 }
 
 // The 3D objects (js/lab3d, source in tools/lab3d). lab: the object's name; the still picture holds its place until the 3D is ready.
-const THEMED = ["shieldfont", "macbook", "pringheels", "barbadge"]; // these have a second picture and clip for dark mode
+const THEMED = ["shieldfont", "macbook", "pringheels", "barbadge", "boringphone", "ourice"]; // these have a second picture and clip for dark mode
 const STILLS = { shieldfont: "shieldfont",
   boringphone: "boringphone", macbook: "macbook-megatable", mysig: "iphone-mysig", ourice: "ourice", barbadge: "barbadge",
   fridge: "heineken-fridge", feedpeek: "ipad-feedpeek", winepopper: "winepopper", fitting: "erasmus-fitting", vibe: "vibe-os", guapore: "guapore", pringheels: "pringheels",
@@ -312,5 +312,5 @@ document.addEventListener("DOMContentLoaded", () => {
   const placeholder = document.querySelector(".thumbnails-placeholder");
   if (placeholder) placeholder.innerHTML = renderTheSection();
   // plays the pre-rendered clips on hover; the 3D engine itself loads only on a click or drag on a project page
-  if (document.querySelector("[data-lab]")) import("./lab3d/clips.js?v=7346b8eb").catch((e) => console.warn("3D", e));
+  if (document.querySelector("[data-lab]")) import("./lab3d/clips.js?v=00c4de32").catch((e) => console.warn("3D", e));
 });

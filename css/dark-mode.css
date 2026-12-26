@@ -364,3 +364,8 @@ html.dark-mode .lab-open {
 html.dark-mode .lab-open:hover {
   background: #444;
 }
+
+html.dark-mode .lab-open[aria-pressed="true"] {
+  color: #000;
+  background: #eee;
+}

@@ -6,7 +6,7 @@ from PIL import Image
 here = os.path.dirname(os.path.abspath(__file__)); R = here + "/../../images/3d/"; W = sys.argv[1].rstrip("/") + "/"; os.makedirs(W + "work", exist_ok=True); only = sys.argv[2:]
 # what the old resting pictures were like: size, and the object's box in them
 WAS = {"boringphone": ((826, 600), (152, 34, 694, 569)), "ourice": ((240, 511), (9, 10, 231, 502)), "barbadge": ((432, 432), (61, 11, 370, 407))}
-JOBS = [("boringphone", "boringphone-b", False), ("ourice", "ourice-c", False), ("barbadge", "barbadge-b", False), ("barbadge", "barbadge-dark-b", True), ("pringheels", "pringheels@isa-a", False), ("pringheels", "pringheels@isa-dark-a", True)]
+JOBS = [("boringphone", "boringphone-b", False), ("ourice", "ourice-c", False), ("boringphone", "boringphone-dark-b", True), ("ourice", "ourice-dark-c", True), ("barbadge", "barbadge-b", False), ("barbadge", "barbadge-dark-b", True), ("pringheels", "pringheels@isa-a", False), ("pringheels", "pringheels@isa-dark-a", True)]
 for name, folder, dark in JOBS:
     if only and folder not in only: continue
     src = W + "frames/" + folder + "/"; im = Image.open(src + "0000.png").convert("RGBA"); w, h = im.size; label = name + ("-dark" if dark else "")
@@ -24,7 +24,7 @@ for name, folder, dark in JOBS:
 
 # The project pages: rendered in their own framing (name@hero), 1080 px high, plus one larger picture (hstill/) for the resting picture.
 HERO = {"boringphone": ((1376, 1000), (254, 57, 1157, 948)), "ourice": ((451, 960), (17, 18, 435, 941)), "barbadge": ((960, 960), (137, 24, 823, 904)), "pringheels": ((952, 924), None)}
-for name, folder, dark in [("ourice", "ourice@hero-c", False), ("barbadge", "barbadge@hero-b", False), ("barbadge", "barbadge@hero-dark-b", True), ("pringheels", "pringheels@hero-a", False), ("pringheels", "pringheels@hero-dark-a", True), ("boringphone", "boringphone@hero-b", False)]:
+for name, folder, dark in [("ourice", "ourice@hero-c", False), ("barbadge", "barbadge@hero-b", False), ("barbadge", "barbadge@hero-dark-b", True), ("pringheels", "pringheels@hero-a", False), ("pringheels", "pringheels@hero-dark-a", True), ("boringphone", "boringphone@hero-b", False), ("boringphone", "boringphone@hero-dark-b", True), ("ourice", "ourice@hero-dark-c", True)]:
     if only and folder not in only: continue
     label = name + ("-dark" if dark else ""); im = Image.open(f"{W}hstill/{folder[:-2]}.png").convert("RGBA"); w, h = im.size; (sw, sh), box = HERO[name]
     if box is None: bh = .58 * h; cx, cy = w / 2, h / 2
